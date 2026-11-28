@@ -73,6 +73,19 @@ Los scripts de auditoría y los informes JSON se encuentran en `v1.7/`.
 
 ---
 
+Phase V — Relational information recovery
+Status: documentary consolidation; global canonical classification open.
+The inverse problem admits a convex variational reduction and KKT characterization. The three-node operator is globally injective on the closed simplex for all positive weights and exponents and all update intensities in [0,1]. For N>=4, full update is noninjective; partial-update counterexamples are certified, including a canonical 24-node collision at epsilon=0.165, gamma=10, mu=0.2. Four explicit collisions remain inequivalent under node permutations. Regional recovery near the uniform state is established for mu<1. The canonical cases epsilon=0.05 and 0.15, gamma>1, mu=0.2 remain open.
+Variational inverse and KKT
+Triangular global injectivity
+Certified relational collisions
+Canonical recoverability regimes
+Reproducibility and limitations
+Independent interval-library validation is pending. These results concern the specified relational operator, not physical information loss or equivalence with TRCG. Phase VI (apical statistics) follows documentary consolidation.
+Governance
+Nivel II retenido · Nivel III abierto · λ reservado al 4º Factor · v1.6 y v1.7 aisladas · Episodio 44 intacto. No se afirma equivalencia física con TRCG.
+
+
 ## Licencia y autoría
 
 Distribuido bajo **Licencia MIT**.
