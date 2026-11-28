@@ -1,0 +1,25 @@
+{
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "mpmath": "1.3.0",
+    "scipy": "1.17.0"
+  },
+  "files": [
+    {
+      "file": "injectivity_interval_results.json",
+      "identical": true,
+      "sha256": "21540a1b05debc3ac0674ae571f42aee963ac9c3d1f3dcad223906f62b485ce7"
+    },
+    {
+      "file": "collision_interval_results.json",
+      "identical": true,
+      "sha256": "e086cc2b042c80216cc0873b7aec68a41b4b6f304c40040f7dadf20485190fa3"
+    },
+    {
+      "file": "final_recovery_controls.json",
+      "identical": true,
+      "sha256": "76f1ce7fdcae898989199cf9368c88a2e43a4ed0dbf034553d311ec3b5aec596"
+    }
+  ]
+}
