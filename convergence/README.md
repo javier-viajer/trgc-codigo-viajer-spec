@@ -2,9 +2,9 @@ CONVERGENCE — TRCG / CÓDIGO VIAJER
 
 Programa de investigación sobre convergencia relacional
 
-Versión: 1.4.0
-Fecha: 2026-11-28
-Estado: Investigación activa —  Fase V documentada. Auditoría final pendiente. Preparación de la Fase VI.
+Versión: 1.5.0
+Fecha: 2026-11-29
+Estado: Investigación activa —  Fase VI documentada. Auditoría final pendiente. Preparación de la Fase VII.
 Commit de referencia de la auditoría: "cc9faeefaba2d5fc2e4329be77d69f5d930d045e"
 
 ---
@@ -2301,6 +2301,319 @@ Demonstrations establish the results.
 Equivalence must be demonstrated, never presumed.
 
 ---
+
+35. Fase VI — Dominancia apical y estructura estadística
+
+La Fase VI desarrolla el estudio matemático y estadístico de la concentración relacional en el estrato apical del sistema Pirámide-Parábola (PP).
+
+Su objetivo es determinar bajo qué condiciones la heterogeneidad de los pesos nodales favorece la concentración apical, distinguiendo rigurosamente entre:
+
+- Propiedades matemáticamente demostradas.
+- Regularidades estadísticas observadas.
+- Comportamientos dependientes de las condiciones iniciales.
+- Hipótesis pendientes de certificación.
+- Correspondencias todavía no establecidas con la TRCG.
+
+35.1. Definición del observable apical
+
+Se considera un sistema de 24 nodos y 276 relaciones no dirigidas.
+
+El conjunto apical, utilizando indexación desde cero, queda definido por:
+
+A = {5, 11, 17, 23}.
+
+La masa apical se define como:
+
+a_A(R) = Σ p_i, para i ∈ A,
+
+donde p_i representa la masa relacional nodal normalizada.
+
+La referencia homogénea es:
+
+a_A = 4/24 = 1/6.
+
+Esta referencia permite cuantificar la concentración apical sin introducir reescalados posteriores.
+
+---
+
+36. Resultados matemáticos de la Fase VI
+
+Se establecen los siguientes resultados para el operador relacional estudiado.
+
+36.1. Concentración apical desde el estado uniforme
+
+Cuando los pesos de los nodos apicales son estrictamente superiores a los restantes, el operador produce, desde el estado relacional uniforme, un incremento de la masa apical.
+
+Este resultado es local respecto al estado inicial considerado y no implica dominancia apical universal.
+
+36.2. Monotonía respecto al refuerzo apical
+
+Para un estado interior fijo, el incremento multiplicativo de los pesos apicales produce un aumento estricto de la masa apical de la distribución objetivo H.
+
+La identidad fundamental es:
+
+d a_A(H) / d log(t) = (γ/2) Var(K),
+
+donde K representa el número de extremos apicales de una relación.
+
+La positividad de la varianza establece la monotonía estricta en el interior del espacio relacional.
+
+Esta propiedad no demuestra por sí sola monotonía de las cuencas de atracción ni de los estados límite.
+
+36.3. Referencia combinatoria
+
+Las 276 relaciones posibles se distribuyen de la siguiente manera:
+
+Extremos apicales| Número de relaciones
+Ninguno| 190
+Uno| 80
+Dos| 6
+Total| 276
+
+La presencia de al menos un extremo apical comprende 86 relaciones.
+
+La referencia combinatoria y la referencia de masa apical constituyen observables diferentes y no deben confundirse.
+
+36.4. Simetría estadística homogénea
+
+En ausencia de heterogeneidad nodal, bajo una distribución inicial intercambiable y una dinámica equivariante, la esperanza de la masa apical permanece igual a 1/6.
+
+36.5. Imposibilidad de dominancia apical universal
+
+Para γ > 1 existen equilibrios estables de una sola arista que no contienen nodos apicales.
+
+En consecuencia, la concentración apical observada no puede interpretarse como un principio de atracción universal independiente de las condiciones iniciales.
+
+Documento de referencia:
+
+"APICAL_MATHEMATICAL_RESULTS.md"
+
+---
+
+37. Campaña computacional apical
+
+Se desarrolla una campaña reproducible de 21.600 trayectorias distribuidas en 24 regímenes paramétricos.
+
+37.1. Configuración experimental
+
+Parámetro| Valor
+Número de nodos| 24
+Número de relaciones| 276
+Regímenes| 24
+Trayectorias por régimen| 900
+Trayectorias totales| 21.600
+γ| 0.5, 1, 1.5, 2.5, 5, 10
+ε| 0, 0.05, 0.15, 0.165
+μ| 0.2
+Semilla| 20261129
+Máximo de iteraciones| 1.000
+Tolerancia residual L1| 10⁻⁹
+
+Las condiciones iniciales se distribuyen en tres estratos de Dirichlet simétricos:
+
+- α = 0.1: 300 configuraciones.
+- α = 1: 300 configuraciones.
+- α = 10: 300 configuraciones.
+
+Las mismas configuraciones iniciales se utilizan en todos los regímenes.
+
+Se incorpora un control mediante conjuntos aleatorios de cuatro nodos, manteniendo las etiquetas de control de cada trayectoria entre regímenes.
+
+Este control es observacional y no constituye una intervención dinámica independiente sobre los pesos o la arquitectura.
+
+37.2. Resultados generales
+
+De las 21.600 trayectorias:
+
+- 20.024 satisfacen la tolerancia residual establecida.
+- 1.576 permanecen sin resolver dentro del presupuesto de iteraciones.
+
+La proporción de trayectorias que satisfacen la tolerancia es aproximadamente del 92.70 %.
+
+La satisfacción de una tolerancia numérica no equivale a una certificación exacta del equilibrio.
+
+37.3. Masa apical media observada
+
+γ| ε = 0| ε = 0.05| ε = 0.15| ε = 0.165
+0.5| 0.166667| 0.178539| 0.280865| 0.481129
+1| 0.166667| 0.340625| 1.000000| 1.000000
+1.5| 0.160926| 0.643974| 0.972822| 0.999444
+2.5| 0.164074| 0.524444| 0.866111| 0.988333
+5| 0.163333| 0.404444| 0.812222| 0.949444
+10| 0.161111| 0.372778| 0.797222| 0.928889
+
+Los valores corresponden a los estados finales registrados durante la campaña, incluyendo las trayectorias que no alcanzaron la tolerancia.
+
+Los valores presentados como 1.000000 están redondeados y no representan necesariamente igualdad matemática exacta.
+
+37.4. Interpretación
+
+Los resultados muestran una asociación positiva entre la heterogeneidad nodal y la concentración apical media en los regímenes estudiados.
+
+La dependencia respecto a γ y a la distribución inicial revela una estructura de cuencas de atracción no trivial.
+
+No se establece una ley universal de dominancia apical ni una monotonía global respecto a todos los parámetros.
+
+---
+
+38. Auditoría estadística
+
+La campaña incorpora un procedimiento de auditoría basado en:
+
+- Validación del número de registros.
+- Comprobación de identificadores por régimen.
+- Verificación de la estratificación inicial.
+- Contraste pareado frente al control de etiquetas aleatorias.
+- Aproximación normal estratificada.
+- Corrección de Bonferroni para 24 contrastes por familia.
+- Clasificación de estados compatibles numéricamente con equilibrios de una sola arista.
+- Análisis de sensibilidad de las trayectorias no resueltas.
+
+Los 18 regímenes heterogéneos presentan contrastes positivos frente al control aleatorio en los intervalos estadísticos corregidos.
+
+Los seis regímenes homogéneos presentan intervalos compatibles con una diferencia nula.
+
+Estos resultados constituyen evidencia estadística interna del modelo estudiado.
+
+No representan una certificación matemática de las probabilidades asintóticas ni una validación física externa.
+
+Los límites de sensibilidad de las trayectorias no resueltas son condicionales a la aproximación de los estados que satisfacen la tolerancia como estados límite.
+
+Documento de referencia:
+
+"APICAL_STATISTICS.md"
+
+---
+
+39. Documentación y reproducibilidad de la Fase VI
+
+39.1. Documentos matemáticos y estadísticos
+
+- "APICAL_MATHEMATICAL_RESULTS.md"
+- "APICAL_STATISTICS.md"
+
+39.2. Programas computacionales
+
+- "apical_campaign.py"
+- "apical_statistics_audit.py"
+
+39.3. Resultados estructurados
+
+- "apical_results.json"
+- "apical_statistics_audit.json"
+
+39.4. Integridad documental
+
+- "APICAL_SHA256.txt"
+
+El manifiesto SHA256 corresponde a los archivos originales del paquete de investigación de la Fase VI.
+
+Las versiones incorporadas manualmente al repositorio pueden presentar diferencias de formato, espacios o finales de línea.
+
+La reconciliación de las huellas digitales queda reservada a la Fase IX.
+
+39.5. Registros individuales
+
+El archivo:
+
+"apical_trajectories.jsonl"
+
+contiene los 21.600 registros individuales de la campaña.
+
+Su incorporación al repositorio queda aplazada por razones operativas de transferencia.
+
+La reproducción integral de la auditoría requiere recuperar o regenerar este archivo.
+
+39.6. Procedimiento de reproducción
+
+En un entorno independiente, con NumPy y SciPy instalados, ejecutar:
+
+python apical_campaign.py
+python apical_statistics_audit.py
+
+La reproducción deberá realizarse sin sobrescribir los resultados originales archivados.
+
+La auditoría independiente y la reconciliación definitiva de dependencias permanecen pendientes.
+
+---
+
+40. Balance científico de la Fase VI
+
+La investigación permite distinguir tres niveles de resultados.
+
+Resultados matemáticos
+
+- Incremento apical desde el estado uniforme bajo las hipótesis establecidas.
+- Monotonía estricta del observable objetivo respecto al refuerzo de los pesos apicales.
+- Referencia combinatoria exacta.
+- Simetría estadística del régimen homogéneo.
+- Imposibilidad de dominancia apical universal.
+
+Resultados estadísticos
+
+- Concentración apical positiva en los regímenes heterogéneos estudiados.
+- Dependencia respecto a la distribución inicial.
+- Dependencia respecto a los parámetros dinámicos.
+- Diferenciación estadística frente al control de etiquetas aleatorias.
+
+Cuestiones abiertas
+
+- Certificación de las probabilidades asintóticas de las cuencas.
+- Caracterización completa de las transiciones paramétricas.
+- Ablación de las capas estructurales.
+- Controles dinámicos mediante permutación explícita de pesos.
+- Reproducción independiente.
+- Correspondencia formal con la arquitectura auténtica del Código Viajer.
+- Correspondencia matemática entre PP y TRCG.
+
+La dominancia apical queda caracterizada como un fenómeno relacional condicionado, con fundamentos matemáticos parciales y evidencia estadística interna.
+
+---
+
+41. Actualización de la hoja de ruta
+
+Fase| Contenido| Estado
+I| Fundamentos matemáticos| Desarrollada
+II| Equilibrios relacionales| Desarrollada
+III| Convergencia global| Desarrollada
+IV| Cuencas heterogéneas| Documentada
+V| Recuperabilidad e inyectividad| Documentada
+VI| Dominancia apical y estadística| Documentada
+VII| Certificación canónica| Siguiente etapa
+VIII| Correspondencia TRCG–PP| Pendiente
+IX| Auditoría integral y cierre| Pendiente
+
+La Fase VII tendrá como objetivo verificar la correspondencia entre los operadores, las estructuras relacionales, las simetrías y las restricciones del modelo matemático desarrollado y las especificaciones canónicas del Código Viajer.
+
+La correspondencia no se considerará establecida por semejanza formal, analogía geométrica o coincidencia estadística.
+
+Deberá fundamentarse en definiciones explícitas, referencias versionadas y verificaciones reproducibles.
+
+---
+
+42. Gobernanza científica
+
+Se mantienen íntegramente los criterios de gobernanza establecidos:
+
+- Nivel II retenido.
+- Nivel III abierto.
+- Sin ascenso automático de nivel.
+- λ reservado al 4º Factor.
+- Versiones v1.6 y v1.7 aisladas.
+- Episodio 44 congelado.
+- Sin reescalados post hoc.
+- Separación entre demostración matemática, evidencia computacional e interpretación física.
+- Sin identificación automática entre PP, Código Viajer y TRCG.
+- Auditoría independiente definitiva pendiente.
+
+La incorporación documental de la Fase VI no implica el cierre definitivo del programa de investigación.
+
+La restauración y consolidación general del repositorio principal se abordará una vez finalizado el programa de convergencia.
+
+Estado actual: Fase VI documentada — transición hacia la Fase VII.
+
+---
+
 
 
 TRCG — CÓDIGO VIAJER — PIRÁMIDE-PARÁBOLA
