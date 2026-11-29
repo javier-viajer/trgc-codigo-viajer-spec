@@ -2,9 +2,9 @@ CONVERGENCE — TRCG / CÓDIGO VIAJER
 
 Programa de investigación sobre convergencia relacional
 
-Versión: 1.3.0
-Fecha: 2026-11-27
-Estado: Investigación activa — consolidación documental completada.
+Versión: 1.4.0
+Fecha: 2026-11-28
+Estado: Investigación activa —  Fase V documentada. Auditoría final pendiente. Preparación de la Fase VI.
 Commit de referencia de la auditoría: "cc9faeefaba2d5fc2e4329be77d69f5d930d045e"
 
 ---
@@ -2027,6 +2027,280 @@ The Lyapunov function descends under weight-preserving permutations. Heteroclini
 27.8. Governance
 Level II retained. Level III open. No automatic promotion. Lambda reserved for the Fourth Factor. v1.6 and v1.7 isolated. No post hoc rescaling. Episode 44 frozen.
 
+28. Heterogeneous Attraction Basins — Phase IV
+
+28.1. Scope
+
+The homogeneous simplex basin analysis is extended to heterogeneous positive nodal weights.
+
+The research distinguishes:
+
+- Invariant ordering regions.
+- Attraction basin boundaries.
+- Local stability.
+- Global convergence.
+- Heterogeneous separatrices.
+- Quotient basin correspondence.
+
+28.2. Established results
+
+The heterogeneous triangular model admits invariant ordering regions determined by the nodal weights.
+
+For γ > 1, the three single-edge equilibria are locally asymptotically stable.
+
+The strict Lyapunov function restricts the possible asymptotic destinations of individual trajectories.
+
+Attraction basin boundaries are positively invariant under the continuous triangular operator.
+
+The complete global classification of heterogeneous separatrices remains open.
+
+28.3. Scientific limitations
+
+Local stability does not determine basin volume.
+
+Invariant ordering does not imply universal selection of a particular equilibrium.
+
+No universal apical attraction is inferred.
+
+---
+
+29. Relational Recoverability — Phase V
+
+29.1. Research objective
+
+Determine whether the relational evolution operator permits unique reconstruction of the initial state from its dynamic image.
+
+The operator is:
+
+Φ(R) = (1 − μ)R + μH(R).
+
+Recoverability is investigated independently of convergence, stability and physical information conservation.
+
+29.2. Principal mathematical results
+
+The Phase V research establishes or documents:
+
+- Exact non-injectivity for complete Perron-product updates.
+- Variational formulation of the inverse problem.
+- Karush–Kuhn–Tucker conditions.
+- Global injectivity in the triangular relational simplex.
+- Local injectivity around the uniform relational state for 0 < μ < 1.
+- Sufficient injectivity conditions based on derivative bounds.
+- Certified changes of Jacobian orientation.
+- Non-injectivity in selected canonical regimes.
+- Non-injectivity under compatible node-permutation quotient dynamics.
+
+Global injectivity for every admissible parameter regime is not established.
+
+29.3. Variational inverse formulation
+
+The inverse relational problem admits a convex variational reduction with a scalar normalization constraint.
+
+The associated KKT conditions provide a framework for investigating admissible inverse states.
+
+Uniqueness of the variational off-diagonal solution at a fixed scalar parameter does not imply uniqueness of the complete inverse problem.
+
+29.4. Triangular global injectivity
+
+For N = 3, positive nodal weights, γ > 0 and 0 ≤ μ ≤ 1, the triangular operator is globally injective.
+
+The proof combines:
+
+- Perron-coordinate parametrization.
+- Positive interior Jacobian orientation.
+- Boundary injectivity.
+- Jordan curve separation.
+- Topological degree.
+
+This result does not extend automatically to higher-dimensional relational simplexes.
+
+29.5. Higher-dimensional non-injectivity
+
+For N ≥ 4, non-injectivity can occur even when μ < 1.
+
+Interval-certified determinant sign changes establish the existence of distinct admissible states with identical dynamic images.
+
+The existence of non-injective regimes does not imply universal non-injectivity.
+
+---
+
+30. Topological Non-Injectivity and Quotient Recoverability
+
+30.1. Orientation theorem
+
+A continuously differentiable injective map on a connected open domain cannot possess regular points with opposite Jacobian determinant signs.
+
+Consequently, certified opposite signs establish non-injectivity through invariance of domain and topological orientation.
+
+30.2. Extension to quotient dynamics
+
+For N ≥ 4, the fixed subsets of nonidentity node permutations have codimension at least two in the normalized relational simplex.
+
+The free locus is dense and path-connected.
+
+Under compatible finite node-permutation symmetries, the orientation argument establishes the existence of exact collisions between different symmetry orbits.
+
+Therefore, quotienting by representation symmetries does not necessarily restore recoverability.
+
+30.3. Certified parameter regimes
+
+The existing interval determinant certificates support the following applications:
+
+N| Epsilon| Gamma| Mu| Normalized determinant interval
+4| —| 5| 0.9| [-45716, -45712]
+4| —| 5| 0.2| [-24.470, -24.469]
+24| 0.05| 0.5| 0.9| [-2.10e20, -2.09e20]
+24| 0.15| 0.5| 0.9| [-8.59e20, -8.58e20]
+24| 0.165| 10| 0.2| [-8668, -8665]
+
+Positive orientation at the uniform state follows analytically.
+
+The five applications remain subject to final independent verification of their computational certificates.
+
+30.4. Distinction between symmetry and dynamic information loss
+
+Two different mechanisms must remain separated:
+
+1. Identification of equivalent states through the quotient projection.
+2. Identification of inequivalent states through non-injective dynamic evolution.
+
+The second mechanism cannot generally be eliminated by removing representation redundancies.
+
+No physical or quantum information-loss conclusion is inferred.
+
+---
+
+31. Phase V Documentation and Reproducibility
+
+31.1. Principal mathematical documents
+
+- VARIATIONAL_INVERSE_KKT.md
+- TRIANGULAR_GLOBAL_INJECTIVITY.md
+- CERTIFIED_RELATIONAL_COLLISIONS.md
+- CANONICAL_RECOVERABILITY_REGIMES.md
+- RECOVERABILITY_REPRODUCIBILITY.md
+- COLLISION_INTERVAL_CERTIFICATE.md
+- TOPOLOGICAL_NONINJECTIVITY_THEOREM.md
+
+31.2. Principal computational certificates
+
+- injectivity_interval_certificate.py
+- injectivity_interval_results.json
+- final_recovery_controls.py
+- final_recovery_controls.json
+- can05_certify.py
+- can05_interval_results.json
+- topological_noninjectivity_certificate.json
+
+31.3. Complementary collision evidence
+
+The explicit collision certification procedure remains documented through:
+
+- collision_interval_certificate.py
+- collision_interval_results_summary.json
+- COLLISION_INTERVAL_CERTIFICATE.md
+- verify_quotient.py
+
+The complete collision_interval_results.json is no longer a logical requirement for the existential non-injectivity theorem.
+
+Its complete numerical vectors constitute complementary evidence for explicit collision reconstruction.
+
+The topological proof establishes existence without requiring the identification of individual colliding pairs.
+
+The compact summary must not be presented as a complete computational interval certificate.
+
+31.4. Pending verification
+
+The final audit shall distinguish:
+
+- Analytical demonstrations.
+- Internally certified numerical results.
+- Independently reproduced results.
+- Complementary regenerable artifacts.
+- Documentary summaries.
+
+Dependency verification, checksum reconciliation and independent interval-library validation remain pending.
+
+No incomplete artifact shall be represented as independently verified.
+
+---
+
+32. Research Programme and Current Status
+
+Phase| Research objective| Status
+I| Mathematical foundations| Developed
+II| Equilibrium classification| Developed
+III| Global relational convergence| Developed
+IV| Heterogeneous attraction basins| Partial results documented
+V| Relational recoverability| Principal results documented; final audit pending
+VI| Apical statistics| Next research phase
+VII| Canonical certification| Pending
+VIII| TRCG–PP mathematical correspondence| Pending
+IX| Independent audit and scientific closure| Pending
+
+The next research phase concerns apical statistics, including:
+
+- Apical participation.
+- Symmetry-adjusted reference distributions.
+- Attraction basin frequencies.
+- Dependence on initial conditions.
+- Parameter sensitivity.
+- Statistical and structural null models.
+- Separation between geometric preference and dynamic selection.
+
+No universal apical preference is presumed.
+
+---
+
+33. Correspondence with TRCG — Episodes 50 and 51
+
+The TRCG Episode 50 introduces a general programme for the classification of attractor networks, dynamic connectivity and quotient regimes.
+
+The announced Episode 51 concerns dynamic equivalence, conjugation, invariants and reconstruction.
+
+The present research provides specific mathematical results relevant to these objectives:
+
+- Strict Lyapunov ordering.
+- Exclusion of directed heteroclinic cycles between distinct equilibria.
+- Global convergence under the established hypotheses.
+- Relational recoverability limitations.
+- Non-injectivity in compatible quotient spaces.
+
+These results concern the explicitly defined relational operator studied in this repository.
+
+Their extension to TRCG requires independent identification of:
+
+- The fundamental relational space R.
+- The group action G.
+- The evolution operator F.
+- The admissible domains.
+- The corresponding invariants.
+
+The two formulations remain independent until mathematical correspondence is demonstrated.
+
+---
+
+34. Scientific Governance
+
+- Level II retained.
+- Level III open.
+- No automatic promotion.
+- Lambda reserved exclusively for the Fourth Factor.
+- Versions v1.6 and v1.7 remain isolated.
+- Episode 44 remains frozen.
+- No post hoc rescaling.
+- No automatic hybrid operator validation.
+- No presumed equivalence between TRCG and Código Viajer.
+
+The completion of a research phase does not imply the resolution of every open mathematical question.
+
+Reproducibility strengthens the evidence.
+
+Demonstrations establish the results.
+
+Equivalence must be demonstrated, never presumed.
+
+---
 
 
 TRCG — CÓDIGO VIAJER — PIRÁMIDE-PARÁBOLA
