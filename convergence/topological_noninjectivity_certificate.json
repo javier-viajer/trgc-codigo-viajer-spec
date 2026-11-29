@@ -1,0 +1,85 @@
+{
+  "phase": "V",
+  "version": "1.0",
+  "type": "topological_noninjectivity_summary",
+  "theorem": "TOPOLOGICAL_NONINJECTIVITY_THEOREM.md",
+  "method": "orientation_and_invariance_of_domain",
+  "minimum_nodes": 4,
+  "symmetry_group": "compatible_node_permutations",
+  "fixed_locus_minimum_codimension": 2,
+  "free_locus_connected": true,
+  "free_locus_dense": true,
+  "uniform_orientation": "positive",
+  "cases": [
+    {
+      "id": "TOP01",
+      "n": 4,
+      "epsilon": null,
+      "gamma": 5,
+      "mu": 0.9,
+      "negative_interval": [-45716, -45712],
+      "source": "injectivity_interval_results.json"
+    },
+    {
+      "id": "TOP02",
+      "n": 4,
+      "epsilon": null,
+      "gamma": 5,
+      "mu": 0.2,
+      "negative_interval": [-24.470, -24.469],
+      "source": "final_recovery_controls.json"
+    },
+    {
+      "id": "TOP03",
+      "n": 24,
+      "epsilon": 0.05,
+      "gamma": 0.5,
+      "mu": 0.9,
+      "negative_interval": [-2.10e20, -2.09e20],
+      "source": "injectivity_interval_results.json"
+    },
+    {
+      "id": "TOP04",
+      "n": 24,
+      "epsilon": 0.15,
+      "gamma": 0.5,
+      "mu": 0.9,
+      "negative_interval": [-8.59e20, -8.58e20],
+      "source": "injectivity_interval_results.json"
+    },
+    {
+      "id": "TOP05",
+      "n": 24,
+      "epsilon": 0.165,
+      "gamma": 10,
+      "mu": 0.2,
+      "negative_interval": [-8668, -8665],
+      "source": "can05_interval_results.json"
+    }
+  ],
+  "conclusions": {
+    "certified_regimes": 5,
+    "canonical_regimes": 3,
+    "noninjectivity": true,
+    "quotient_noninjectivity": true,
+    "inequivalent_exact_collisions_exist": true,
+    "explicit_collision_vectors_required": false,
+    "universal_noninjectivity": false,
+    "global_parameter_classification": "open"
+  },
+  "validation": {
+    "existing_interval_results_reviewed": true,
+    "new_interval_execution": false,
+    "independent_validation": "pending",
+    "explicit_collision_certificate": "complementary"
+  },
+  "governance": {
+    "level_II": "retained",
+    "level_III": "open",
+    "lambda": "reserved_for_4th_factor",
+    "v1_6": "isolated",
+    "v1_7": "isolated",
+    "episode_44": "frozen",
+    "post_hoc_rescaling": false
+  }
+}
