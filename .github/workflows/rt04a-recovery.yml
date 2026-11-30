@@ -1,0 +1,155 @@
+name: RT04A Historical Recovery
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Require main branch
+        run: |
+          test "$GITHUB_REF" = "refs/heads/main"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install scientific dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+
+      - name: Verify and restore historical files
+        run: |
+          python - <<'PY'
+          import hashlib
+          import zipfile
+          from pathlib import Path
+
+          archive = Path("RT04A_RECOVERY.zip")
+
+          expected = {
+              "convergence/injectivity_closure_audit.py":
+                  "725b115b1fcf7e7aba75d5d22a9f834b603985db63be99252f602f27116d0729",
+              "convergence/injectivity_closure_results.json":
+                  "fcce6dce1e7d828a25d6477f943e4d3b7fe071347a721c7c08dc5d10c5c235cf",
+              "convergence/kkt_injectivity_audit.py":
+                  "d13df68002e81ec6a651e065e7af5cf03b115eb26edf55ba9c721990f60b29dc",
+              "convergence/kkt_injectivity_results.json":
+                  "a57f144ba1b18b2f9b5388574f14929f72f5097061709be86266a53de45908ce",
+          }
+
+          archive_hash = hashlib.sha256(
+              archive.read_bytes()
+          ).hexdigest()
+
+          assert archive_hash == (
+              "bf6561f3d10d1cc5c0df903c97307edfce56803c5a5e6ed4a1d69db725d707d8"
+          )
+
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              assert len(z.namelist()) == len(expected)
+              assert set(z.namelist()) == set(expected)
+
+              for name, digest in expected.items():
+                  data = z.read(name)
+                  assert hashlib.sha256(data).hexdigest() == digest
+
+                  path = Path(name)
+
+                  if path.exists():
+                      assert path.read_bytes() == data, (
+                          f"Refusing to overwrite: {name}"
+                      )
+
+              for name in expected:
+                  path = Path(name)
+                  path.parent.mkdir(parents=True, exist_ok=True)
+                  path.write_bytes(z.read(name))
+                  print("VERIFIED:", name)
+
+          print("Historical integrity: 4/4")
+          PY
+
+      - name: Verify Python syntax
+        run: |
+          python -m py_compile \
+            convergence/injectivity_closure_audit.py \
+            convergence/kkt_injectivity_audit.py \
+            convergence/injectivity_certification.py
+
+      - name: Verify recovered dependencies
+        run: |
+          cd convergence
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import numpy as np
+
+          from injectivity_closure_audit import calc
+          from injectivity_certification import check
+
+          for name in [
+              "kkt_injectivity_results.json",
+              "injectivity_closure_results.json",
+          ]:
+              data = json.loads(Path(name).read_text())
+              assert "worst" in data
+              print("JSON VERIFIED:", name)
+
+          r = np.full(6, 1.0 / 6.0)
+          g = np.ones(4)
+
+          output, sign, logabs, jacobian = calc(
+              r, g, 0.5, 0.2
+          )
+
+          assert output.shape == (6,)
+          assert jacobian.shape == (6, 6)
+          assert np.all(np.isfinite(jacobian))
+          assert np.isclose(output.sum(), 1.0)
+          assert sign == 1
+
+          result = check(r, g, 0.5, 0.2)
+
+          assert result["sign"] == 1
+          assert result["fd_sign"] == 1
+          assert result["fd_error"] < 1e-6
+          assert (
+              result["reduced_high_precision"][0]
+              == result["reduced_high_precision"][1]
+          )
+
+          print(json.dumps(result, indent=2))
+          print("RT04A FUNCTIONAL CHECK: PASSED")
+          PY
+
+      - name: Publish verified historical files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add \
+            convergence/injectivity_closure_audit.py \
+            convergence/injectivity_closure_results.json \
+            convergence/kkt_injectivity_audit.py \
+            convergence/kkt_injectivity_results.json
+
+          if git diff --cached --quiet; then
+            echo "Historical files already restored."
+          else
+            git commit -m "RT04A restore original historical dependencies"
+            git push origin HEAD:main
+          fi
