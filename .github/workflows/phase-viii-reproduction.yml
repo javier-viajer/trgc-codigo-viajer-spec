@@ -18,25 +18,46 @@ jobs:
         with:
           python-version: '3.13.5'
 
-      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 mpmath==1.3.0 networkx==3.6.1
+      - name: Install dependencies
+        run: |
+          python -m pip install numpy==2.3.5 scipy==1.17.0 mpmath==1.3.0 networkx==3.6.1
 
-      - run: |
-          mkdir reproduction
-          unzip -t convergence/phase_viii/VIII7_evidence.zip
-          unzip -q convergence/phase_viii/VIII7_evidence.zip -d reproduction
-          cd reproduction
-          sha256sum -c SHA256SUMS.txt
+      - name: Extract Phase VIII package
+        run: |
+          mkdir -p delivery reproduction
+          unzip -t convergence/phase_viii/FASE_VIII_ENTREGA.zip
+          unzip -q convergence/phase_viii/FASE_VIII_ENTREGA.zip -d delivery
+          EVIDENCE=$(find delivery -type f -name VIII7_evidence.zip -print -quit)
+          test -n "$EVIDENCE"
+          unzip -t "$EVIDENCE"
+          unzip -q "$EVIDENCE" -d reproduction
 
-      - working-directory: reproduction
+      - name: Verify integrity
+        working-directory: reproduction
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Execute structural audit
+        working-directory: reproduction
         run: |
           set -o pipefail
-          python audit_viii.py | tee structural_new.json
+          python audit_viii.py | tee structural_new.log
+
+      - name: Revalidate spectral thresholds
+        working-directory: reproduction
+        run: |
+          set -o pipefail
           python phase_VII_spectral_revalidation.py | tee spectral_new.log
           python -c "import json; d=json.load(open('phase_VII_spectral_revalidation.json')); assert all(len(d['results'][k]['intervals'])==6 and all(x['certified'] for x in d['results'][k]['intervals']) for k in ('singularity','stability_plus'))"
+
+      - name: Revalidate spectral separation
+        working-directory: reproduction
+        run: |
+          set -o pipefail
           python phase_VII_spectral_separation.py | tee separation_new.log
           python verify_grid.py | tee verification_new.log
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload evidence
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: phase-viii-results
