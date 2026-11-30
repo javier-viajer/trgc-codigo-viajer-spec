@@ -1,0 +1,103 @@
+name: CERT-10B.30 Reproduction and Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  certification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy==2.3.5 numba==0.65.1 networkx==3.6.1
+
+      - name: Verify original archive
+        run: |
+          echo "7e1cba0be6cedfa737724c3717494f926101b7bb5e7cf6a211f0c43841b0fcce convergence/cert10b/CERT10B30.zip" | sha256sum -c -
+
+      - name: Extract original evidence
+        run: |
+          mkdir -p reproduction/cert10b
+          unzip -q convergence/cert10b/CERT10B30.zip -d reproduction/cert10b
+
+      - name: Verify SHA256 manifest
+        working-directory: reproduction/cert10b
+        run: |
+          sha256sum -c CERT10B30_SHA256.txt
+
+      - name: Preserve original audit
+        working-directory: reproduction/cert10b
+        run: |
+          cp audit30.json audit30_original.json
+
+      - name: Execute final audit
+        working-directory: reproduction/cert10b
+        run: |
+          python audit30.py | tee reproduction30.log
+
+      - name: Compare certified results
+        working-directory: reproduction/cert10b
+        run: |
+          cmp audit30_original.json audit30.json
+
+      - name: Verify certified cardinalities
+        working-directory: reproduction/cert10b
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = json.loads(Path("audit30.json").read_text())
+
+          expected = {
+              "C_base": 4,
+              "Full_Ep43": 230052,
+              "Abl_no_S23": 2532,
+              "Abl_no_Tri": 404500,
+              "Abl_no_Cross": 1129244,
+              "Abl_no_Helix": 43368,
+              "Add_only_S23": 300112,
+              "Add_only_Helix": 551708
+          }
+
+          assert set(r["architectures"]) == set(expected)
+
+          for name, points in expected.items():
+              a = r["architectures"][name]
+              assert a["points"] == points
+              assert a["classes"] * 4 == points
+              print(name, points, "OK")
+
+          assert r["original_partitions"] == 348164
+          assert r["autonomous_partitions"] == 20480
+          assert r["local_rows"] == 676608
+
+          print("CERT-10B.30 AUDIT PASSED")
+          PY
+
+      - name: Verify final evidence integrity
+        working-directory: reproduction/cert10b
+        run: |
+          sha256sum -c CERT10B30_SHA256.txt
+
+      - name: Upload complete evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: CERT10B30-verified-evidence
+          path: reproduction/cert10b/
+          retention-days: 30
+          if-no-files-found: error
