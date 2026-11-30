@@ -1,0 +1,291 @@
+name: Phase IX - Documentation Installation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phase-ix-installation
+  cancel-in-progress: false
+
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify target branch
+        run: |
+          test "${GITHUB_REF}" = "refs/heads/main"
+
+      - name: Verify and install Phase IX
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 <<'PY'
+          from pathlib import Path
+          import hashlib
+          import zipfile
+          import shutil
+          import subprocess
+
+          root = Path.cwd()
+          phase = root / "convergence" / "phase_ix"
+          archive = phase / "FASE_IX_DOCUMENTACION.zip"
+          backup = phase / "historical"
+
+          expected_hash = (
+              "39e1b57a48d25036af4bf83379a54c533"
+              "79e9983b2f096024aec48d1e777d9c4"
+          )
+
+          if not archive.is_file():
+              raise SystemExit("ERROR: ZIP not found")
+
+          actual_hash = hashlib.sha256(
+              archive.read_bytes()
+          ).hexdigest()
+
+          if actual_hash != expected_hash:
+              raise SystemExit("ERROR: SHA256 mismatch")
+
+          print("SHA256 verified:", actual_hash)
+
+          general = [
+              "README.md",
+              "STATUS.md",
+              "CHANGELOG.md",
+          ]
+
+          scientific = [
+              "PHASE_IX_MASTER_DOCUMENT.md",
+              "THEOREM_REGISTRY.md",
+              "SCIENTIFIC_CLOSURE.md",
+              "OPEN_PROBLEMS.md",
+              "REPRODUCIBILITY_INDEX.md",
+              "FOURTH_FACTOR_RESEARCH.md",
+          ]
+
+          expected = set(general)
+          expected.update(
+              "convergence/phase_ix/" + name
+              for name in scientific
+          )
+
+          with zipfile.ZipFile(archive) as z:
+              if z.testzip() is not None:
+                  raise SystemExit("ERROR: corrupted ZIP")
+
+              names = z.namelist()
+
+              if len(names) != 9 or set(names) != expected:
+                  raise SystemExit("ERROR: unexpected ZIP contents")
+
+              documents = {
+                  name: z.read(name).decode("utf-8")
+                  for name in names
+              }
+
+          if any(not value.strip() for value in documents.values()):
+              raise SystemExit("ERROR: empty document")
+
+          if backup.exists():
+              raise SystemExit(
+                  "Installation already performed or backup exists"
+              )
+
+          for name in scientific:
+              if (phase / name).exists():
+                  raise SystemExit(
+                      "Scientific document already exists: " + name
+                  )
+
+          backup.mkdir(parents=True)
+
+          original_commit = subprocess.check_output(
+              ["git", "rev-parse", "HEAD"],
+              text=True
+          ).strip()
+
+          manifest = [
+              "Original commit: " + original_commit,
+              "Archive SHA256: " + actual_hash,
+          ]
+
+          for name in general:
+              source = root / name
+
+              if source.exists():
+                  destination = backup / name
+                  shutil.copy2(source, destination)
+
+                  digest = hashlib.sha256(
+                      destination.read_bytes()
+                  ).hexdigest()
+
+                  manifest.append(digest + " " + name)
+                  print("Historical backup:", name)
+              else:
+                  manifest.append("Previously absent: " + name)
+
+          (backup / "MANIFEST.txt").write_text(
+              "\n".join(manifest) + "\n",
+              encoding="utf-8"
+          )
+
+          documents["README.md"] += """
+
+          ## Documentación histórica
+
+          - [README anterior](convergence/phase_ix/historical/README.md).
+          - [STATUS anterior](convergence/phase_ix/historical/STATUS.md).
+
+          El registro histórico conserva las auditorías y
+          descripciones anteriores. Sus afirmaciones deben
+          interpretarse conforme al estado científico actualizado.
+
+          ## Autoría y licencia
+
+          Proyecto del ecosistema de Javier Viajer.
+
+          - Web: https://musicalcodes.es
+          - Licencia declarada históricamente: MIT.
+          """
+
+          documents["STATUS.md"] = documents["STATUS.md"].replace(
+              "Estado propuesto: síntesis IX realizada; "
+              "restauración documental pendiente de incorporación "
+              "y verificación.",
+              "Síntesis IX realizada; documentación incorporada. "
+              "La restauración técnica y la certificación integral "
+              "permanecen pendientes."
+          )
+
+          documents["STATUS.md"] += """
+
+          ## Registro histórico
+
+          Consultar el [STATUS anterior](
+          convergence/phase_ix/historical/STATUS.md).
+
+          La tabla histórica incompleta se conserva sin
+          reconstruir valores no documentados.
+          """
+
+          documents["STATUS.md"] = documents["STATUS.md"].replace(
+              "[STATUS anterior](\n"
+              "convergence/phase_ix/historical/STATUS.md)",
+              "[STATUS anterior](convergence/phase_ix/historical/STATUS.md)"
+          )
+
+          documents["CHANGELOG.md"] = documents["CHANGELOG.md"].replace(
+              "Pendiente de incorporación — Consolidación IX",
+              "Consolidación documental IX"
+          ).replace(
+              "Propuesta de seis documentos",
+              "Incorporación de seis documentos"
+          )
+
+          if (backup / "CHANGELOG.md").exists():
+              documents["CHANGELOG.md"] += (
+                  "\n## Historial anterior\n\n"
+                  "[CHANGELOG histórico]"
+                  "(convergence/phase_ix/historical/CHANGELOG.md).\n"
+              )
+
+          for name, content in documents.items():
+              destination = root / name
+              destination.parent.mkdir(
+                  parents=True,
+                  exist_ok=True
+              )
+              destination.write_text(
+                  content,
+                  encoding="utf-8"
+              )
+
+              if destination.read_text(
+                  encoding="utf-8"
+              ) != content:
+                  raise SystemExit("ERROR: verification failed")
+
+              print("Installed and verified:", name)
+
+          print("SUCCESS: all nine documents installed")
+          PY
+
+      - name: Stage authorized documentation
+        run: |
+          git add -- README.md STATUS.md CHANGELOG.md
+
+          git add -- \
+            convergence/phase_ix/PHASE_IX_MASTER_DOCUMENT.md \
+            convergence/phase_ix/THEOREM_REGISTRY.md \
+            convergence/phase_ix/SCIENTIFIC_CLOSURE.md \
+            convergence/phase_ix/OPEN_PROBLEMS.md \
+            convergence/phase_ix/REPRODUCIBILITY_INDEX.md \
+            convergence/phase_ix/FOURTH_FACTOR_RESEARCH.md \
+            convergence/phase_ix/historical/
+
+      - name: Verify modification boundaries
+        run: |
+          python3 <<'PY'
+          import subprocess
+
+          allowed = {
+              "README.md",
+              "STATUS.md",
+              "CHANGELOG.md",
+              "convergence/phase_ix/PHASE_IX_MASTER_DOCUMENT.md",
+              "convergence/phase_ix/THEOREM_REGISTRY.md",
+              "convergence/phase_ix/SCIENTIFIC_CLOSURE.md",
+              "convergence/phase_ix/OPEN_PROBLEMS.md",
+              "convergence/phase_ix/REPRODUCIBILITY_INDEX.md",
+              "convergence/phase_ix/FOURTH_FACTOR_RESEARCH.md",
+              "convergence/phase_ix/historical/README.md",
+              "convergence/phase_ix/historical/STATUS.md",
+              "convergence/phase_ix/historical/CHANGELOG.md",
+              "convergence/phase_ix/historical/MANIFEST.txt",
+          }
+
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--cached", "--name-only"],
+              text=True
+          ).splitlines())
+
+          unexpected = changed - allowed
+
+          if unexpected:
+              raise SystemExit(
+                  "Unauthorized modifications: " + str(unexpected)
+              )
+
+          print("Modification boundaries verified")
+          PY
+
+          git diff --cached --stat
+
+      - name: Commit and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git commit -m "Consolidate Phase IX scientific documentation"
+
+          git push origin HEAD:main
+
+      - name: Final summary
+        run: |
+          echo "## Phase IX installation completed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Nine documents installed." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Historical documentation preserved." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Original certificates untouched." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Episode 44 preserved." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Level II retained; Level III open." >> "$GITHUB_STEP_SUMMARY"
