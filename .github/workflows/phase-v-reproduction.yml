@@ -1,0 +1,42 @@
+name: Phase V Reproduction
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: Install dependencies
+        run: python -m pip install numpy==2.3.5 scipy==1.17.0 mpmath==1.3.0
+      - name: Extract and verify original evidence
+        run: |
+          unzip -t convergence/phase_v/fase_V_codigo_y_certificados.zip
+          unzip -q convergence/phase_v/fase_V_codigo_y_certificados.zip -d reproduction
+          cd reproduction/convergence
+          sha256sum -c RECOVERABILITY_SHA256.txt
+      - name: Verify archived quotient separations
+        working-directory: reproduction/convergence
+        run: |
+          set -o pipefail
+          python verify_quotient.py | tee quotient_new.log
+      - name: Recompute interval certificates
+        working-directory: reproduction/convergence
+        run: |
+          set -o pipefail
+          python injectivity_interval_certificate.py | tee injectivity_new.log
+          python collision_interval_certificate.py | tee collision_new.log
+          python final_recovery_controls.py | tee recovery_new.log
+          python can05_certify.py | tee can05_new.log
+          python verify_quotient.py | tee quotient_recomputed.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase-v-results
+          path: reproduction/
+          retention-days: 30
