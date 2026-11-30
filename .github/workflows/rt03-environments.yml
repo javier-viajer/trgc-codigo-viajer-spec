@@ -1,0 +1,186 @@
+name: RT03 Scientific Environment
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'requirements.txt'
+      - 'requirements-dev.txt'
+      - 'ENVIRONMENTS.md'
+      - '.github/workflows/rt03-environment.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-environment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up reference Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Create isolated environment
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install \
+            -r requirements-dev.txt
+
+      - name: Check dependency consistency
+        run: |
+          .venv/bin/python -m pip check
+
+      - name: Record environment
+        run: |
+          mkdir -p rt03-results
+          {
+            echo "RT03 Scientific Environment"
+            echo "Commit: $GITHUB_SHA"
+            echo "Run: $GITHUB_RUN_ID"
+            uname -a
+            .venv/bin/python --version
+            .venv/bin/python -m pip --version
+            .venv/bin/python -m pip freeze
+          } > rt03-results/environment.txt
+
+          cat rt03-results/environment.txt
+
+      - name: Create environment smoke tests
+        run: |
+          cat > rt03-results/test_environment.py <<'PY'
+          import sys
+          import importlib.metadata as metadata
+
+          import numpy as np
+          import scipy.linalg
+          import mpmath as mp
+          import networkx as nx
+          import numba
+
+
+          def test_python_version():
+              assert sys.version_info[:3] == (3, 13, 5)
+
+
+          def test_dependency_versions():
+              expected = {
+                  "numpy": "2.3.5",
+                  "scipy": "1.17.0",
+                  "mpmath": "1.3.0",
+                  "networkx": "3.6.1",
+                  "numba": "0.65.1",
+                  "pytest": "8.3.5",
+              }
+
+              for package, version in expected.items():
+                  assert metadata.version(package) == version
+
+
+          def test_numpy():
+              matrix = np.array([
+                  [2.0, 1.0],
+                  [1.0, 2.0],
+              ])
+
+              result = matrix @ np.array([1.0, 2.0])
+
+              np.testing.assert_allclose(
+                  result,
+                  [4.0, 5.0],
+                  rtol=0,
+                  atol=1e-12,
+              )
+
+
+          def test_scipy():
+              matrix = np.array([
+                  [2.0, 1.0],
+                  [1.0, 2.0],
+              ])
+
+              eigenvalues = scipy.linalg.eigvalsh(matrix)
+
+              np.testing.assert_allclose(
+                  eigenvalues,
+                  [1.0, 3.0],
+                  rtol=0,
+                  atol=1e-12,
+              )
+
+
+          def test_mpmath():
+              with mp.workdps(50):
+                  error = abs(mp.sqrt(2) ** 2 - 2)
+                  assert error < mp.mpf("1e-45")
+
+              interval = mp.iv.mpf([1, 2])
+              result = interval * interval
+
+              assert float(result.a) <= 1.0
+              assert float(result.b) >= 4.0
+
+
+          def test_networkx():
+              graph = nx.cycle_graph(24)
+
+              assert graph.number_of_nodes() == 24
+              assert graph.number_of_edges() == 24
+              assert nx.is_connected(graph)
+              assert nx.shortest_path_length(
+                  graph, 0, 12
+              ) == 12
+
+
+          def test_numba():
+              @numba.njit
+              def sum_squares(n):
+                  total = 0
+
+                  for i in range(n):
+                      total += i * i
+
+                  return total
+
+              assert sum_squares(10) == 285
+              assert len(sum_squares.nopython_signatures) > 0
+          PY
+
+      - name: Run scientific environment tests
+        run: |
+          set -o pipefail
+
+          .venv/bin/python -m pytest \
+            rt03-results/test_environment.py \
+            -v --tb=short \
+            --junitxml=rt03-results/test-results.xml \
+            | tee rt03-results/verification.log
+
+      - name: Generate evidence checksums
+        if: always()
+        run: |
+          if [ -d rt03-results ]; then
+            cd rt03-results
+
+            find . -maxdepth 1 -type f \
+              ! -name SHA256SUMS.txt \
+              -print0 \
+              | sort -z \
+              | xargs -0 -r sha256sum \
+              > SHA256SUMS.txt
+
+            sha256sum -c SHA256SUMS.txt
+          fi
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rt03-environment-verification
+          path: rt03-results/
+          retention-days: 90
