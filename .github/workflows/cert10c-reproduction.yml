@@ -1,0 +1,79 @@
+name: CERT-10C Reproduction
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy==2.3.5 scipy==1.17.0 networkx==3.5 numba==0.63.1
+
+      - name: Extract CERT10C08
+        run: |
+          mkdir -p reproduction
+          unzip -t convergence/cert10c/CERT10C08.zip
+          unzip -q convergence/cert10c/CERT10C08.zip -d reproduction
+
+      - name: Verify SHA256 integrity
+        working-directory: reproduction
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          cp audit08.json audit08_original.json
+
+      - name: Execute CERT10C08 audit
+        working-directory: reproduction
+        run: |
+          set -o pipefail
+          python audit08.py | tee reproduction08.log
+
+      - name: Revalidate stationary catalogues
+        working-directory: reproduction/CERT10C02
+        run: |
+          set -o pipefail
+          python audit02b.py | tee reproduction02.log
+
+      - name: Revalidate recurrent classes
+        working-directory: reproduction
+        run: |
+          cd CERT10C06
+          python audit06.py
+          cd ../CERT10C07
+          python verify07.py
+
+      - name: Record environment
+        working-directory: reproduction
+        run: |
+          python --version > environment.txt
+          python -m pip freeze >> environment.txt
+
+      - name: Upload reproduction evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: CERT10C-reproduction-results
+          path: |
+            reproduction/audit08.json
+            reproduction/audit08_original.json
+            reproduction/reproduction08.log
+            reproduction/CERT10C02/audit02b.json
+            reproduction/CERT10C02/reproduction02.log
+            reproduction/CERT10C06/audit06.json
+            reproduction/CERT10C07/*.json
+            reproduction/environment.txt
+          retention-days: 30
