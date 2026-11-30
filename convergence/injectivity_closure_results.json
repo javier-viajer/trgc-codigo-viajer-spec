@@ -1,0 +1,245 @@
+{
+  "worst": {
+    "n": 4,
+    "mode": "extreme",
+    "gamma": 5,
+    "mu": 0.9,
+    "r": [
+      0.016237773029114364,
+      0.08570846924781676,
+      6.6554773047994355e-06,
+      0.01820283453790225,
+      0.8798422488407774,
+      2.0188670842287305e-06
+    ],
+    "g": [
+      2.3190094141234003,
+      0.049034984840690445,
+      1.4318293267328437,
+      0.017380773391079966
+    ],
+    "derivative": -0.39026506078593304,
+    "gap": 0.07945748607083433
+  },
+  "orientation": [
+    [
+      1,
+      -11.512918496315487
+    ],
+    [
+      -1,
+      -0.8140735470335878
+    ]
+  ],
+  "preimages": [
+    {
+      "r": [
+        0.016237773029114264,
+        0.08570846924781673,
+        6.65547730491378e-06,
+        0.01820283453790152,
+        0.8798422488407777,
+        2.0188670847638813e-06
+      ],
+      "residual": 5.218048215738236e-15,
+      "orientation": [
+        -1,
+        -0.8140735470336904
+      ]
+    }
+  ],
+  "canonical": [
+    {
+      "epsilon": 0.05,
+      "gamma": 0.5,
+      "mu": 0.2,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 0.5,
+      "mu": 0.9,
+      "negative": 1,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 0.5,
+      "mu": 0.99,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 1.5,
+      "mu": 0.2,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 1.5,
+      "mu": 0.9,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 1.5,
+      "mu": 0.99,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 2.5,
+      "mu": 0.2,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 2.5,
+      "mu": 0.9,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 2.5,
+      "mu": 0.99,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 5,
+      "mu": 0.2,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 5,
+      "mu": 0.9,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.05,
+      "gamma": 5,
+      "mu": 0.99,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 0.5,
+      "mu": 0.2,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 0.5,
+      "mu": 0.9,
+      "negative": 1,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 0.5,
+      "mu": 0.99,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 1.5,
+      "mu": 0.2,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 1.5,
+      "mu": 0.9,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 1.5,
+      "mu": 0.99,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 2.5,
+      "mu": 0.2,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 2.5,
+      "mu": 0.9,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 2.5,
+      "mu": 0.99,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 5,
+      "mu": 0.2,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 5,
+      "mu": 0.9,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    },
+    {
+      "epsilon": 0.15,
+      "gamma": 5,
+      "mu": 0.99,
+      "negative": 0,
+      "zero": 0,
+      "samples": 100
+    }
+  ]
+}
