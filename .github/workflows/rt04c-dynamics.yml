@@ -1,0 +1,171 @@
+name: RT04C Integrated Dynamics Verification
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'dynamics/**'
+      - 'tests/test_dynamics_rt04c.py'
+      - 'tests/test_jacobian_rt04b.py'
+      - '.github/workflows/rt04c-dynamics.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-dynamics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up reference Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install isolated scientific environment
+        run: |
+          python -m venv .venv
+
+          .venv/bin/python -m pip install \
+            -r requirements-dev.txt
+
+          .venv/bin/python -m pip check
+
+      - name: Verify source syntax
+        run: |
+          .venv/bin/python -m py_compile \
+            dynamics/topology_276.py \
+            dynamics/coupling_47d.py \
+            dynamics/jacobian_47d.py \
+            tests/test_jacobian_rt04b.py \
+            tests/test_dynamics_rt04c.py
+
+      - name: Run integrated verification
+        run: |
+          set -o pipefail
+
+          mkdir -p rt04c-results
+
+          .venv/bin/python -m pytest \
+            tests/test_jacobian_rt04b.py \
+            tests/test_dynamics_rt04c.py \
+            -v -s --tb=short \
+            --junitxml=rt04c-results/results.xml \
+            | tee rt04c-results/verification.log
+
+      - name: Record spectral reference values
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          import numpy as np
+
+          from dynamics.coupling_47d import (
+              default_operators_47d,
+          )
+
+          ops = default_operators_47d()
+
+          K = ops["topo_24"]
+          D = ops["sigma_23"]
+          B = ops["pi_3_4"]
+
+          results = []
+
+          for c in [
+              0.0, 0.01, 0.02, 0.03,
+              0.1, 0.2, 0.5, 0.9, 1.0
+          ]:
+              A = (
+                  0.965 * (1.0 - c) * np.eye(24)
+                  + c * K
+              )
+
+              L = np.block([
+                  [A, c * B],
+                  [c * B.T, D],
+              ])
+
+              values = np.linalg.eigvalsh(L)
+
+              results.append({
+                  "coupling": c,
+                  "minimum_eigenvalue": float(values.min()),
+                  "maximum_eigenvalue": float(values.max()),
+                  "spectral_radius": float(
+                      np.max(np.abs(values))
+                  ),
+                  "negative_eigenvalues": int(
+                      np.count_nonzero(values < 0)
+                  ),
+                  "unstable_modes": int(
+                      np.count_nonzero(
+                          np.abs(values) > 1.0 + 1e-10
+                      )
+                  ),
+                  "eigenvalues": values.tolist(),
+              })
+
+          report = {
+              "stage": "RT04C",
+              "dimension": 47,
+              "transverse_dimension": 46,
+              "coupling_rank": int(
+                  np.linalg.matrix_rank(B, tol=1e-10)
+              ),
+              "numerical_only": True,
+              "spectral_results": results,
+          }
+
+          Path(
+              "rt04c-results/spectral-results.json"
+          ).write_text(
+              json.dumps(report, indent=2)
+          )
+
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Record environment and source integrity
+        if: always()
+        run: |
+          mkdir -p rt04c-results
+
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Run: $GITHUB_RUN_ID"
+            uname -a
+            .venv/bin/python --version
+            .venv/bin/python -m pip freeze
+          } > rt04c-results/environment.txt
+
+          sha256sum \
+            dynamics/topology_276.py \
+            dynamics/coupling_47d.py \
+            dynamics/jacobian_47d.py \
+            tests/test_jacobian_rt04b.py \
+            tests/test_dynamics_rt04c.py \
+            > rt04c-results/source-sha256.txt
+
+          cd rt04c-results
+
+          find . -maxdepth 1 -type f \
+            ! -name SHA256SUMS.txt \
+            -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum \
+            > SHA256SUMS.txt
+
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rt04c-dynamics-verification
+          path: rt04c-results/
+          retention-days: 90
