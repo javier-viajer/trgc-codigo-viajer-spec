@@ -1,0 +1,200 @@
+name: RT05B Symmetry and Quotient Verification
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'convergence/canonical_symmetry_audit.py'
+      - 'convergence/relational_equivariance_audit.py'
+      - 'convergence/quotient_space_audit.py'
+      - 'convergence/symmetry_audit.py'
+      - 'convergence/canonical_operator_audit.py'
+      - 'convergence/test_*audit.py'
+      - 'tests/test_symmetry_rt05b.py'
+      - '.github/workflows/rt05b-symmetry.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-symmetry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up reference Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install scientific environment
+        run: |
+          python -m venv .venv
+
+          .venv/bin/python -m pip install \
+            -r requirements-dev.txt
+
+          .venv/bin/python -m pip check
+
+      - name: Verify source syntax
+        run: |
+          .venv/bin/python -m py_compile \
+            convergence/canonical_operator_audit.py \
+            convergence/canonical_symmetry_audit.py \
+            convergence/relational_equivariance_audit.py \
+            convergence/quotient_space_audit.py \
+            convergence/symmetry_audit.py \
+            convergence/test_canonical_symmetry_audit.py \
+            convergence/test_relational_equivariance_audit.py \
+            convergence/test_symmetry_audit.py \
+            tests/test_symmetry_rt05b.py
+
+      - name: Run new and historical tests
+        run: |
+          set -o pipefail
+
+          mkdir -p rt05b-results
+
+          .venv/bin/python -m pytest \
+            tests/test_symmetry_rt05b.py \
+            convergence/test_canonical_symmetry_audit.py \
+            convergence/test_relational_equivariance_audit.py \
+            convergence/test_symmetry_audit.py \
+            -v --tb=short \
+            --junitxml=rt05b-results/results.xml \
+            | tee rt05b-results/verification.log
+
+      - name: Reproduce historical symmetry audits
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          import numpy as np
+
+          from convergence.canonical_symmetry_audit import (
+              audit as canonical_audit,
+          )
+
+          from convergence.relational_equivariance_audit import (
+              run_audit as equivariance_audit,
+          )
+
+          from convergence.quotient_space_audit import (
+              audit as quotient_audit,
+          )
+
+          from convergence.symmetry_audit import (
+              audit as multilayer_audit,
+          )
+
+          canonical = canonical_audit()
+          equivariance = equivariance_audit(samples=32)
+          quotient = quotient_audit()
+          multilayer = multilayer_audit()
+
+          assert canonical["composition_verified"]
+          assert canonical["rotation_order"] == 4
+          assert canonical["binary_orbits"]["total"] == 4195360
+
+          assert equivariance["reference_checks_passed"]
+          assert equivariance["rotational_dimension"] == 72
+          assert equivariance["stratified_dimension"] == 21
+
+          assert quotient["status"] == "PASS"
+          assert quotient["edge_count"] == 276
+          assert quotient["signature_count"] == 21
+
+          assert quotient["orbit_counts"] == {
+              "S24": 1,
+              "Z4": 72,
+              "Z2": 144,
+              "stratified": 21,
+          }
+
+          assert len(multilayer["rows"]) == 16
+          assert len(multilayer["nominal_group"]) == 4
+
+          assert not equivariance["episode_44_modified"]
+          assert not quotient["episode_44_modified"]
+
+          results = {
+              "canonical-symmetry": canonical,
+              "relational-equivariance": equivariance,
+              "quotient-space": quotient,
+              "multilayer-symmetry": multilayer,
+          }
+
+          def convert(value):
+              if isinstance(value, np.generic):
+                  return value.item()
+
+              raise TypeError(type(value).__name__)
+
+          for name, result in results.items():
+              output = json.dumps(
+                  result,
+                  indent=2,
+                  allow_nan=False,
+                  default=convert,
+              )
+
+              Path(
+                  f"rt05b-results/{name}.json"
+              ).write_text(output + "\n")
+
+              print(name)
+              print(output)
+
+          print("RT05B HISTORICAL AUDITS: 4/4 PASSED")
+          PY
+
+      - name: Verify historical sources remain unchanged
+        run: |
+          git diff --exit-code HEAD -- convergence dynamics v1.7
+
+      - name: Record environment and source integrity
+        if: always()
+        run: |
+          mkdir -p rt05b-results
+
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Run: $GITHUB_RUN_ID"
+            uname -a
+            .venv/bin/python --version
+            .venv/bin/python -m pip freeze
+          } > rt05b-results/environment.txt
+
+          sha256sum \
+            convergence/canonical_operator_audit.py \
+            convergence/canonical_symmetry_audit.py \
+            convergence/relational_equivariance_audit.py \
+            convergence/quotient_space_audit.py \
+            convergence/symmetry_audit.py \
+            convergence/test_canonical_symmetry_audit.py \
+            convergence/test_relational_equivariance_audit.py \
+            convergence/test_symmetry_audit.py \
+            tests/test_symmetry_rt05b.py \
+            > rt05b-results/source-sha256.txt
+
+          cd rt05b-results
+
+          find . -maxdepth 1 -type f \
+            ! -name SHA256SUMS.txt \
+            -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum \
+            > SHA256SUMS.txt
+
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rt05b-mathematical-verification
+          path: rt05b-results/
+          retention-days: 90
