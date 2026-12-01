@@ -1,0 +1,293 @@
+name: RT06 Integrated Scientific CI
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rt06-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-science:
+    name: Integrated scientific verification
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 75
+
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONHASHSEED: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up reference Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install scientific environment
+        run: |
+          python -m venv .venv
+
+          .venv/bin/python -m pip install \
+            -r requirements-dev.txt
+
+          .venv/bin/python -m pip check
+
+      - name: Record reference environment
+        run: |
+          mkdir -p rt06-results
+
+          {
+            echo "RT06 Integrated Scientific CI"
+            echo "Commit: $GITHUB_SHA"
+            echo "Run: $GITHUB_RUN_ID"
+
+            uname -a
+
+            .venv/bin/python --version
+
+            .venv/bin/python -m pip --version
+
+            .venv/bin/python -m pip freeze
+
+          } > rt06-results/environment.txt
+
+          cat rt06-results/environment.txt
+
+      - name: Verify integrated test syntax
+        run: |
+          .venv/bin/python -m py_compile \
+            tests/run_rt06.py \
+            tests/test_environment_rt06.py \
+            tests/test_jacobian_rt04b.py \
+            tests/test_dynamics_rt04c.py \
+            tests/test_canonical_operator_rt05a.py \
+            tests/test_symmetry_rt05b.py \
+            tests/test_stability_rt05c.py \
+            tests/test_injectivity_rt05d.py \
+            convergence/test_canonical_symmetry_audit.py \
+            convergence/test_relational_equivariance_audit.py \
+            convergence/test_symmetry_audit.py
+
+      - name: Run integrated scientific verification
+        run: |
+          set -o pipefail
+
+          .venv/bin/python tests/run_rt06.py \
+            | tee rt06-results/integrated.log
+
+      - name: Validate final scientific report
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path(
+              "rt06-results/summary.json"
+          )
+
+          report = json.loads(
+              path.read_text()
+          )
+
+          assert report["status"] == "PASS"
+
+          expected = {
+              "RT03": 7,
+              "RT04": 87,
+              "RT05A": 127,
+              "RT05B": 163,
+              "RT05C": 184,
+              "RT05D": 126,
+          }
+
+          groups = report["groups"]
+
+          assert len(groups) == 6
+
+          assert {
+              row["group"]: row["passed"]
+              for row in groups
+          } == expected
+
+          assert all(
+              row["status"] == "PASS"
+              for row in groups
+          )
+
+          totals = report["totals"]
+
+          assert totals["expected"] == 694
+          assert totals["tests"] == 694
+          assert totals["passed"] == 694
+
+          assert totals["failures"] == 0
+          assert totals["errors"] == 0
+          assert totals["skipped"] == 0
+
+          assert report["integrity"][
+              "status"
+          ] == "PASS"
+
+          assert not report["integrity"][
+              "changed_before"
+          ]
+
+          assert not report["integrity"][
+              "changed_after"
+          ]
+
+          assert not report["integrity"][
+              "dirty_before"
+          ]
+
+          assert not report["integrity"][
+              "dirty_after"
+          ]
+
+          governance = report["governance"]
+
+          assert governance[
+              "level_II"
+          ] == "retained"
+
+          assert governance[
+              "level_III"
+          ] == "open"
+
+          assert governance[
+              "lambda"
+          ] == "reserved_fourth_factor"
+
+          print(
+              "RT06: 694/694 TESTS VERIFIED"
+          )
+          PY
+
+          sha256sum -c \
+            rt06-results/source-sha256.txt
+
+      - name: Publish execution summary
+        if: always()
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path(
+              "rt06-results/summary.json"
+          )
+
+          destination = Path(
+              os.environ["GITHUB_STEP_SUMMARY"]
+          )
+
+          if not path.exists():
+              with destination.open(
+                  "a", encoding="utf-8"
+              ) as stream:
+                  stream.write(
+                      "# RT06\n\n"
+                      "Integrated report unavailable. "
+                      "Inspect execution logs.\n"
+                  )
+
+              raise SystemExit(0)
+
+          report = json.loads(
+              path.read_text()
+          )
+
+          lines = [
+              "# RT06 Scientific CI",
+              "",
+              f"Controller status: {report['status']}",
+              "",
+              f"Commit: `{report['commit']}`",
+              "",
+              "| Group | Expected | Passed | Status |",
+              "|---|---:|---:|---|",
+          ]
+
+          for row in report["groups"]:
+              lines.append(
+                  f"| {row['group']} "
+                  f"| {row['expected']} "
+                  f"| {row['passed']} "
+                  f"| {row['status']} |"
+              )
+
+          totals = report["totals"]
+
+          lines.extend([
+              "",
+              f"Total: {totals['passed']}/694",
+              "",
+              "Historical integrity: "
+              + report["integrity"]["status"],
+              "",
+              "Level II retained.",
+              "",
+              "Level III open.",
+              "",
+              "Lambda reserved for the fourth factor.",
+              "",
+              "This report concerns regression testing.",
+              "",
+              "Historical long-running campaigns "
+              "retain their dedicated workflows.",
+          ])
+
+          with destination.open(
+              "a", encoding="utf-8"
+          ) as stream:
+              stream.write(
+                  "\n".join(lines) + "\n"
+              )
+          PY
+
+      - name: Generate evidence checksums
+        if: always()
+        run: |
+          mkdir -p rt06-results
+
+          cd rt06-results
+
+          find . -type f \
+            ! -name SHA256SUMS.txt \
+            -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum \
+            > SHA256SUMS.txt
+
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload integrated scientific evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rt06-integrated-verification
+          path: rt06-results/
+          retention-days: 90
