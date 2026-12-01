@@ -1,447 +1,401 @@
-# PROJECT STATUS — CÓDIGO VIAJER
+# ESTADO CIENTÍFICO Y TÉCNICO
 
-## 1. General Information
+## TRCG — Código Viajer
 
-| Field | Status |
+Fecha: 2026-12-01.
+
+## 1. Estado general
+
+| Área | Estado |
 |---|---|
-| Project | Código Viajer |
-| Reference version | v1.2.1 |
-| Last documentation update | 2026-12-01 |
-| Development status | Experimental |
-| Implementation language | Python |
-| Tested Python versions | 3.10, 3.11, 3.12, 3.13 |
-| Experimental reference environment | Python 3.13.5 |
-| Continuous integration | Operational |
-| Experimental revalidation | Completed |
-| Independent external audit | Pending |
-| Production readiness | Not established |
-| License | MIT |
+| Investigación matemática | Activa |
+| Fases I–IX | Síntesis interna incorporada |
+| Restauración RT03–RT06 | Verificada |
+| Integración continua | Operativa |
+| Pruebas integradas | 694/694 |
+| RT07.3 | Consolidación documental |
+| RT07.4 | Auditoría final en verificación |
+| Certificación científica integral | Pendiente |
+| Equivalencia topológica global | Excluida para los espacios completos considerados |
+| Fuente auténtica de los 264 triples | Pendiente |
+| Cuarto factor | Abierto |
+| Auditoría externa | Pendiente |
+| Validación física | Pendiente |
+| Formalización de licencia conjunta | Pendiente |
 
-## 2. Project Purpose
+La restauración técnica no implica clausura científica absoluta.
 
-Código Viajer is an experimental dynamic constitutional validation framework.
+## 2. Clasificación epistemológica
 
-Its purpose is to evaluate autonomous system trajectories against predefined constitutional constraints and provide preventive decisions.
+Los resultados deben distinguirse entre:
 
-The framework complements existing safety and governance mechanisms.
+- Demostraciones matemáticas bajo hipótesis explícitas.
+- Certificaciones específicas.
+- Verificaciones numéricas.
+- Hipótesis pendientes de contraste.
+- Problemas abiertos.
 
-It does not replace them.
+Una verificación numérica no constituye automáticamente una demostración general.
 
-## 3. Functional Architecture
+## 3. Estado matemático
 
-The reference implementation includes:
-
-1. Four-dimensional normalized state representation.
-2. Constitutional reference attractor.
-3. Position, velocity and acceleration evaluation.
-4. Weighted dynamic distance.
-5. Constitutional priority constraints.
-6. Three-level decision mechanism.
-7. Input and temporal consistency validation.
-
-Decision categories:
-
-- ALLOW.
-- THROTTLE.
-- REJECT.
-
-Invalid inputs are handled through explicit validation errors.
-
-## 4. Implementation Status
-
-| Component | Status |
+| Área | Situación |
 |---|---|
-| Core specification | Available |
-| Constitutional framework | Defined |
-| State representation | Implemented |
-| Dynamic evaluation | Implemented |
-| Constitutional invariants | Implemented and tested within the available scope |
-| Decision mechanism | Implemented |
-| Reference validator | v1.2.1 |
-| Input validation | Implemented and tested |
-| Temporal consistency | Implemented and tested |
-| History protection | Implemented and tested |
-| Original tests | Passed |
-| Extended tests | Passed |
-| RT01 regression tests | Passed |
-| Stochastic benchmark | Revalidated |
-| Multi-regime benchmark | Revalidated |
-| Sensitivity analysis | Revalidated |
-| Report generation | Revalidated |
-| Automated experimental controller | Operational |
-| Integration guidelines | Available |
-| Continuous integration | Operational |
-| Code coverage percentage | Not measured |
-| Independent external evaluation | Pending |
+| Operadores relacionales | Resultados establecidos en dominios específicos |
+| Invariantes | Resultados condicionados |
+| Simetrías | Clasificación y verificaciones disponibles |
+| Equivariancia | Correspondencias parciales |
+| Espacios cociente | Resultados y limitaciones documentados |
+| Funciones de Lyapunov | Resultados bajo hipótesis |
+| Equilibrios | Clasificaciones específicas |
+| Estabilidad | Resultados locales |
+| Bifurcaciones | Resultados analíticos y numéricos delimitados |
+| Convergencia | Resultados condicionados |
+| Inyectividad | Regímenes específicos |
+| No inyectividad | Contraejemplos y certificados disponibles |
+| Recuperabilidad | Resultados parciales |
+| Dominancia apical | Resultados analíticos y estadísticos delimitados |
+| Correspondencias PP–CV–TRCG | Parciales |
+| Equivalencia global | Excluida topológicamente |
+| Necesidad del cuarto factor | Abierta |
+| Irreducibilidad del cuarto factor | Abierta |
+| Universalidad del cuarto factor | Abierta |
 
-## 5. Technical Restoration
+Consultar el registro de teoremas de la Fase IX para las hipótesis, demostraciones y limitaciones correspondientes.
 
-### RT01 — Validator Repair
+## 4. Restauración técnica
 
-**Status: COMPLETED.**
+### RT03 — Entorno científico
 
-The reference implementation was corrected to address:
+Estado: VERIFICADO.
 
-- Non-finite state values.
-- Coordinates outside the admissible interval.
-- Invalid derivative normalization parameters.
-- Invalid weights and thresholds.
-- Invalid history capacity.
-- Non-increasing timestamps.
-- External mutation of submitted states.
+- Dependencias identificadas.
+- Entorno general documentado.
+- Entornos históricos diferenciados.
+- Comprobaciones automatizadas.
 
-The original dynamic distance formula, constitutional reference and default calibration were preserved.
+Resultado: 7 pruebas superadas.
 
-Legacy tests containing repeated timestamps were adapted to the strictly increasing temporal contract.
+Evidencia:
 
-Invalid inputs now raise ValueError.
+https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46521430573
 
-Integrations relying on previously accepted invalid inputs require review.
+### RT04-A — Recuperación histórica
 
-### RT02 — Continuous Integration Verification
+Estado: VERIFICADO.
 
-**Status: COMPLETED.**
+Archivos recuperados:
 
-| Python version | Passed | Failed |
-|---|---:|---:|
-| 3.10 | 225 | 0 |
-| 3.11 | 225 | 0 |
-| 3.12 | 225 | 0 |
-| 3.13 | 225 | 0 |
-| Total executions | 900 | 0 |
+- convergence/injectivity_closure_audit.py
+- convergence/injectivity_closure_results.json
+- convergence/kkt_injectivity_audit.py
+- convergence/kkt_injectivity_results.json
 
-The 900 successful executions represent 225 distinct test cases executed across four Python versions.
+La recuperación mantiene la integridad de las fuentes históricas.
 
-Verification date: 2026-11-30.
+No equivale a repetir las campañas completas.
 
-Test dependency: pytest 8.3.5.
+Evidencia:
 
-Evidence:
+https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46523843885
 
-[RT02 GitHub Actions run](https://github.com/javier-viajer/codigo-viajer-spec/actions/runs/46515454019)
+### RT04-B — Jacobiano angular
 
-Permanent workflow:
+Estado: VERIFICADO.
 
-[General test workflow](./.github/workflows/tests.yml)
+Se corrigió el tratamiento de diferencias angulares en el jacobiano numérico.
 
-### RT03–RT06 — Joint Research Programme
+Resultado: 35 pruebas específicas.
 
-These stages concern the separate TRCG–Código Viajer convergence repository.
+La corrección requiere perturbaciones compatibles con la identificación angular local.
 
-Their results must not be attributed automatically to the independent validator.
+Evidencia:
 
-See:
+https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46609172954
 
-[Joint convergence research](https://github.com/javier-viajer/trgc-codigo-viajer-spec)
+### RT04-C — Dinámica
 
-### RT07.1 — Experimental Revalidation
+Estado: VERIFICADO.
 
-**Status: COMPLETED.**
+- Geometría nodal.
+- Topología relacional.
+- Acoplamiento.
+- Simetrías.
+- Estabilidad espectral.
+- Neutralidad angular.
+- Evolución dinámica.
 
-Verification date: 2026-12-01.
+Resultado acumulado RT04-B y RT04-C:
 
-Reference commit:
+87 pruebas superadas.
 
-150b947704a5540c7446dbd024732223b8bf18f7
+Primer umbral de estabilidad localizado:
 
-Reference environment:
+c ≈ 0.029402413.
 
-- Ubuntu 24.04.
-- Python 3.13.5.
-- pytest 8.3.5.
-- Random seed 42 for the documented experiments.
+Este resultado corresponde al modelo estudiado y no constituye una constante física universal.
 
-| Control | Result |
-|---|---|
-| Validator regression tests | 225/225 |
-| Historical experimental programs | 4/4 |
-| Full CLI executions | 8/8 |
-| Identical stdout replays | 4/4 |
-| Sensitivity configurations | 280 |
-| Protected historical sources | 8/8 |
-| Final verification | PASS |
+Evidencia:
 
-Evidence:
+https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46610667557
 
-[RT07.1 GitHub Actions run](https://github.com/javier-viajer/codigo-viajer-spec/actions/runs/46631296435)
+### RT05-A — Operadores e invariantes
 
-Artifact:
+Estado: VERIFICADO.
 
-- Name: rt071-experimental-revalidation.
-- Artifact ID: 15479514399.
-- Archive size: 33089 bytes.
-- SHA-256:
+Resultado: 127 pruebas superadas.
 
-```text
-bc23f899ca14d7b657b1582ca5e3906a3567366f2c040c13debb9a4da7dcae72
-```
+Se verificaron correspondencias entre operadores, conservación de masa relacional, normalización, escalado y controles negativos.
 
-The artifact contains machine-readable results, execution logs, source checksums, test reports and verification records.
+Evidencia:
 
-GitHub Actions artifacts have limited retention.
+https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46612168079
 
-Long-term preservation requires separate archival arrangements.
+### RT05-B — Simetrías y espacios cociente
 
-### RT07.2 — Independent Documentation Consolidation
+Estado: VERIFICADO.
 
-**Status: DOCUMENTATION CONSOLIDATION.**
+Resultado: 163 pruebas superadas.
 
-Scope:
+Se verificaron grupos, rotaciones, permutaciones estratificadas, órbitas, equivariancia, proyecciones y colisiones.
 
-- Correct the reference version in README.md.
-- Align repository documentation with the actual file structure.
-- Record verified experimental results.
-- Clarify methodological limitations.
-- Preserve the historical changelog.
-- Maintain the existing MIT license.
-- Preserve the reference implementation and historical experimental programs.
+Evidencia:
 
-No functional validator changes are introduced by this documentation update.
+https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46613836787
 
-The final repository-wide closure remains subject to RT07.4.
+### RT05-C — Lyapunov y estabilidad
 
-## 6. Experimental Results
+Estado: VERIFICADO.
 
-### 6.1. Stochastic Benchmark
+Resultado: 184 pruebas superadas.
 
-Configuration:
+Se verificaron monotonía, equilibrios, espectros tangentes, soportes reducidos y superiores, estabilidad y coexistencia de atractores.
 
-- 1000 synthetic trajectories.
-- 36 time steps.
-- Random seed 42.
-- Noise scale 0.01.
+No se establece unicidad universal de los equilibrios.
 
-| Metric | Value |
+Evidencia:
+
+https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46615631227
+
+### RT05-D — Inyectividad y recuperabilidad
+
+Estado: VERIFICADO.
+
+Resultado: 126 pruebas superadas.
+
+Los resultados se restringen a los dominios y regímenes estudiados.
+
+No se afirma recuperabilidad universal.
+
+Evidencia:
+
+https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46617661065
+
+### RT06 — Integración continua científica
+
+Estado: VERIFICADO.
+
+| Bloque | Pruebas superadas |
 |---|---:|
-| Measurable event pairs | 995 |
-| Missing event pairs | 5 |
-| Pair detection rate | 99.5% |
-| Conditional mean lead | 16.885427 |
-| Population standard deviation | 0.318506 |
-| Historical early-THROTTLE rate | 0% |
+| Entorno científico | 7 |
+| Dinámica | 87 |
+| Operadores | 127 |
+| Simetrías | 163 |
+| Estabilidad | 184 |
+| Inyectividad | 126 |
+| Total | 694 |
 
-The historical lead compares dynamic THROTTLE with static REJECT.
+Fallos: 0.
 
-These decisions have different severity.
+Omisiones: 0.
 
-The historical false-positive indicator measures THROTTLE before time step 10. It is not a general false-positive rate.
+Ejecución original:
 
-### 6.2. Multi-Regime Benchmark
+https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46621367290
 
-Each regime contains 500 synthetic trajectories of 40 steps.
+Revalidación posterior a la actualización documental:
 
-| Regime | Historical lead | Paired THROTTLE lead | Paired REJECT lead |
-|---|---:|---:|---:|
-| Logistic | 16.878 | 0.880 | 0.000 |
-| Oscillatory | 19.430 | 7.932 | 1.152 |
-| Abrupt | 3.322 | 2.627 | 0.000 |
+https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46641122693
 
-Paired comparisons use events of the same decision category.
+Controles adicionales:
 
-Positive lead indicates an earlier dynamic decision.
+- Consistencia de dependencias.
+- Integridad de fuentes.
+- Comparación con referencias históricas.
+- Informes estructurados.
+- Manifiestos SHA-256.
 
-Pair denominators:
+La verificación del paquete original confirmó 17 archivos contenidos y 16 huellas SHA-256 de evidencias correctas.
 
-| Regime | THROTTLE pairs | REJECT pairs |
-|---|---:|---:|
-| Logistic | 499/500 | 500/500 |
-| Oscillatory | 500/500 | 500/500 |
-| Abrupt | 279/500 | 500/500 |
+El manifiesto de fuentes contiene 46 archivos.
 
-Missing pairs must not be treated as zero lead.
+Las 694 pruebas no representan 694 teoremas independientes.
 
-Historical regime means are not necessarily equivalent to paired mean differences.
+### RT07.3 — Consolidación documental
 
-### 6.3. Sensitivity Analysis
+Alcance:
 
-| Configuration type | Count |
-|---|---:|
-| Weight combinations | 231 |
-| Threshold combinations tested | 42 |
-| Threshold combinations with measurable pairs | 30 |
-| Threshold combinations without measurable pairs | 12 |
-| History sizes | 7 |
-| Total tested configurations | 280 |
+- README.md.
+- STATUS.md.
+- CHANGELOG.md.
+- Actualización de evidencias.
+- Clarificación de limitaciones.
+- Identificación de la situación de licencia.
 
-Each configuration uses 400 trajectories.
+La consolidación conserva los operadores, certificados, campañas históricas y documentación interna de la Fase IX.
 
-Reported weight-sweep mean lead range:
+### RT07.4 — Auditoría técnica final
 
-14.992424 to 17.000000 time steps.
+La auditoría compara las fuentes y documentos de ambos repositorios con sus referencias previamente verificadas.
 
-Reported threshold-sweep mean lead range among measurable configurations:
+La comparación del repositorio conjunto confirmó que los primeros tres commits de RT07.3 modificaron exclusivamente README.md, STATUS.md y CHANGELOG.md.
 
-16.869347 to 17.015000 time steps.
+Se identificó una incorporación incorrecta del STATUS del repositorio independiente en el repositorio conjunto.
 
-The seven tested history sizes produced identical results in the selected experiment.
+La presente sustitución corrige ese error documental.
 
-Each history configuration contained 398 measurable pairs and two missing pairs.
+La clausura definitiva queda condicionada a la comprobación de esta corrección en GitHub.
 
-The conditional mean lead was 16.869347 time steps.
+## 5. Reproducibilidad histórica
 
-These results establish sensitivity observations within the tested parameter space.
+| Campaña | Estado |
+|---|---|
+| Fase V | Ejecución satisfactoria registrada |
+| Fase VI | Ejecución satisfactoria registrada |
+| CERT10B30 | Ejecución satisfactoria registrada |
+| CERT10C08 | Ejecución satisfactoria registrada |
+| Fase VIII | Ejecución satisfactoria registrada |
+| Fase IX | Instalación documental satisfactoria |
 
-They do not establish universal robustness or parameter independence.
+Referencias:
 
-## 7. Reproducibility Policy
+- [Fase V](https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46482814623).
+- [Fase VI](https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46257317457).
+- [CERT10B30](https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46366333220).
+- [CERT10C08](https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46405216764).
+- [Fase VIII](https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46464568824).
+- [Fase IX](https://github.com/javier-viajer/trgc-codigo-viajer-spec/actions/runs/46510175907).
 
-Experimental claims must remain traceable to:
+Debe distinguirse la reproducción de auditorías y certificados de la repetición integral de las campañas originales.
 
-- Repository commit.
-- Reference implementation.
-- Execution environment.
-- Random seed.
-- Original experimental parameters.
-- Metric definitions.
-- Detection denominators.
-- Observed limitations.
-- Verification records.
+## 6. Investigación del cuarto factor
 
-RT07.1 preserves the historical experimental programs and their original calibration.
+Permanecen abiertas las cuestiones de:
 
-Historical CLI banners still refer to v1.2.0.
+- Influencia estructural.
+- Necesidad.
+- Independencia.
+- Irreducibilidad.
+- Universalidad.
+- Identificabilidad.
+- Capacidad predictiva.
 
-The implementation used during revalidation is v1.2.1.
+La existencia de un parámetro experimental no demuestra la existencia de una nueva entidad física.
 
-No post hoc rescaling is applied.
+La identificación entre dicho parámetro y λ exige justificación independiente.
 
-Successful same-environment replay does not establish cross-platform reproducibility.
+El programa CERT-λ permanece abierto.
 
-## 8. Validation Scope
+## 7. Independencia del Código Viajer
 
-Successful execution establishes compliance with the tested software and experimental requirements.
+Repositorio independiente:
 
-It does not establish:
+https://github.com/javier-viajer/codigo-viajer-spec
 
-- Universal safety.
-- Guaranteed alignment.
-- Exhaustive correctness.
-- Global mathematical stability.
-- Universal preventive superiority.
-- Production readiness.
-- Physical validity of the underlying theoretical framework.
+Estado:
 
-The constitutional reference attractor is a normative reference of the model.
+- Validador v1.2.1.
+- 225 casos de prueba.
+- Cuatro versiones de Python verificadas.
+- 900 ejecuciones de pruebas satisfactorias.
+- RT07.1 experimental verificada.
+- RT07.2 documental incorporada.
 
-Global dynamical attraction has not been established by the validator tests.
+La validación del software independiente no establece equivalencia matemática global con la TRCG.
 
-## 9. Known Limitations
+## 8. Problemas pendientes
 
-- State representation depends on external measurements.
-- Parameter selection may influence decisions.
-- Synthetic trajectories do not substitute for real-agent validation.
-- Missing event pairs require explicit reporting.
-- Numerical experiments are not universal mathematical proofs.
-- Exhaustive adversarial robustness remains open.
-- Code coverage percentage has not been measured.
-- Exhaustive equivalence with v1.2.0 remains open.
-- Cross-platform experimental reproducibility requires additional investigation.
-- Independent scientific and technical evaluation remains pending.
-- Production deployment requires additional engineering and safety evaluation.
+- Fuente auténtica de los 264 triples.
+- Caracterización exhaustiva de regímenes dinámicos.
+- Formalización relacional completa.
+- Cuarto factor.
+- Cobertura porcentual global del código.
+- Reproducción integral de todas las campañas.
+- Conservación permanente de evidencias.
+- Formalización de licencia conjunta.
+- Auditoría científica externa.
+- Validación física.
 
-## 10. Development Roadmap
+No se reconstruirán fuentes o valores históricos sin evidencia suficiente.
 
-### Phase 1 — Technical Consolidation
+## 9. Política de reproducibilidad
 
-- [x] Repair validator input handling.
-- [x] Establish automated test execution.
-- [x] Verify Python 3.10 through 3.13.
-- [x] Revalidate historical experimental programs.
-- [x] Record paired experimental comparisons.
-- [x] Preserve original experimental sources.
-- [ ] Complete exhaustive specification-to-implementation review.
-- [ ] Document all numerical tolerances.
+Toda verificación debe identificar:
 
-### Phase 2 — Extended Verification
+- Fuente.
+- Commit.
+- Entorno.
+- Parámetros.
+- Semillas.
+- Tolerancias.
+- Método de cálculo.
+- Resultados.
+- Evidencias.
+- Limitaciones.
 
-- [x] Extend unit test coverage.
-- [x] Test selected boundary conditions.
-- [x] Evaluate historical parameter sensitivity.
-- [ ] Measure code coverage.
-- [ ] Extend adversarial scenarios.
-- [ ] Complete global stability investigation.
-- [ ] Evaluate cross-platform reproducibility.
+Los artefactos temporales de GitHub Actions no sustituyen un archivo científico permanente.
 
-### Phase 3 — Integration
+Los resultados históricos no deben sobrescribirse sin autorización y trazabilidad.
 
-- [ ] Formalize external measurement interfaces.
-- [ ] Define operational requirements for autonomous agents.
-- [ ] Evaluate computational overhead.
-- [ ] Complete operational failure-handling documentation.
-- [ ] Validate practical integration examples.
+## 10. Gobernanza científica
 
-### Phase 4 — Independent Evaluation
+Nivel II retenido.
 
-- [ ] Conduct external code review.
-- [ ] Review mathematical assumptions independently.
-- [ ] Validate representative real-agent environments.
-- [ ] Document external findings.
-- [ ] Establish stable-release criteria.
+Nivel III abierto.
 
-## 11. Release Criteria
+λ reservado al cuarto factor.
 
-A stable operational release requires:
+Episodio 44 congelado.
 
-- Specification-to-implementation consistency.
-- Successful documented tests.
-- Reproducible benchmark results.
-- Explicit operational limitations.
-- Documented failure handling.
-- Traceable constitutional decisions.
-- Independent review where applicable.
-- Representative operational validation.
+Versiones experimentales v1.6 y v1.7 aisladas.
 
-The current reference version remains experimental.
+Sin reescalados post hoc.
 
-Technical restoration does not imply production readiness.
+Sin ascenso automático.
 
-## 12. Scientific Governance
+Sin equivalencias impuestas.
 
-Código Viajer maintains its independent research identity.
+La convergencia debe constituir una conclusión demostrada.
 
-The joint convergence research programme maintains:
+## 11. Autoría y licencia
 
-- Level II retained.
-- Level III open.
-- Lambda reserved for fourth-factor research.
-- Episode 44 frozen.
-- Experimental versions v1.6 and v1.7 isolated.
-- No post hoc rescaling.
+Se mantiene la atribución histórica al ecosistema de Javier Viajer.
 
-Convergence must be established through evidence.
+La licencia MIT se encuentra declarada históricamente.
 
-It is not imposed as an initial condition.
+La formalización del archivo LICENSE del repositorio conjunto requiere confirmar los derechos y autorizaciones de las contribuciones.
 
-The independent validator does not modify or supersede the mathematical certificates of the joint research repository.
+La presente actualización no introduce una nueva concesión de licencia.
 
-## 13. Maintenance Policy
+## 12. Documentación científica
 
-Significant changes affecting the specification, implementation, decision mechanism, experimental results, operational limitations or release readiness must be documented.
-
-Historical evidence must remain distinguishable from new results.
-
-Changes to the constitutional constraints or reference calibration require explicit justification.
-
-Automated tests detect selected regressions.
-
-They do not constitute exhaustive scientific certification.
-
-## 14. Related Documents
-
-- [README](./README.md)
-- [CHANGELOG](./CHANGELOG.md)
-- [Reference validator](./validator.py)
-- [Original tests](./test_validator.py)
-- [Extended tests](./test_validator_extended.py)
-- [RT01 tests](./test_validator_rt01.py)
-- [RT07.1 controller](./run_rt071.py)
-- [Experimental workflow](./.github/workflows/rt071-experimental.yml)
-- [Integration guidelines](./INTEGRATION.md)
-- [Constitutional framework](./CONSTITUCION_UNITARIA.md)
-- [Master document](./DOCUMENTO_MAESTRO_PIRAMIDE_PARABOLA.md)
-- [License](./LICENSE)
-- [Joint convergence research](https://github.com/javier-viajer/trgc-codigo-viajer-spec)
+- [Arquitectura](ARCHITECTURE.md).
+- [Fundamentos](MATHEMATICAL_FOUNDATIONS.md).
+- [Entornos](ENVIRONMENTS.md).
+- [Documento maestro IX](convergence/phase_ix/PHASE_IX_MASTER_DOCUMENT.md).
+- [Registro de teoremas](convergence/phase_ix/THEOREM_REGISTRY.md).
+- [Clausura científica](convergence/phase_ix/SCIENTIFIC_CLOSURE.md).
+- [Problemas abiertos](convergence/phase_ix/OPEN_PROBLEMS.md).
+- [Reproducibilidad](convergence/phase_ix/REPRODUCIBILITY_INDEX.md).
+- [Investigación del cuarto factor](convergence/phase_ix/FOURTH_FACTOR_RESEARCH.md).
+- [README histórico](convergence/phase_ix/historical/README.md).
+- [STATUS histórico](convergence/phase_ix/historical/STATUS.md).
+- [Manifiesto histórico](convergence/phase_ix/historical/MANIFEST.txt).
+- [Historial de cambios](CHANGELOG.md).
 
 ---
 
-Technical consolidation and scientific validation remain distinct processes.
+Consolidación técnica verificada dentro de su alcance.
+
+Investigación científica abierta.
+
