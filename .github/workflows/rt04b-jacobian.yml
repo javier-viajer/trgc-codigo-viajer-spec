@@ -1,0 +1,89 @@
+name: RT04B Jacobian Regression
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'dynamics/jacobian_47d.py'
+      - 'tests/test_jacobian_rt04b.py'
+      - '.github/workflows/rt04b-jacobian.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-jacobian:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install isolated environment
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install \
+            -r requirements-dev.txt
+          .venv/bin/python -m pip check
+
+      - name: Verify syntax
+        run: |
+          .venv/bin/python -m py_compile \
+            dynamics/topology_276.py \
+            dynamics/coupling_47d.py \
+            dynamics/jacobian_47d.py \
+            tests/test_jacobian_rt04b.py
+
+      - name: Run regression tests
+        run: |
+          set -o pipefail
+          mkdir -p rt04b-results
+
+          .venv/bin/python -m pytest \
+            tests/test_jacobian_rt04b.py \
+            -v --tb=short \
+            --junitxml=rt04b-results/results.xml \
+            | tee rt04b-results/verification.log
+
+      - name: Record environment and checksums
+        if: always()
+        run: |
+          mkdir -p rt04b-results
+
+          {
+            echo "Commit: $GITHUB_SHA"
+            .venv/bin/python --version
+            .venv/bin/python -m pip freeze
+          } > rt04b-results/environment.txt
+
+          sha256sum \
+            dynamics/topology_276.py \
+            dynamics/coupling_47d.py \
+            dynamics/jacobian_47d.py \
+            tests/test_jacobian_rt04b.py \
+            > rt04b-results/source-sha256.txt
+
+          cd rt04b-results
+
+          find . -maxdepth 1 -type f \
+            ! -name SHA256SUMS.txt \
+            -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum \
+            > SHA256SUMS.txt
+
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rt04b-jacobian-verification
+          path: rt04b-results/
+          retention-days: 90
