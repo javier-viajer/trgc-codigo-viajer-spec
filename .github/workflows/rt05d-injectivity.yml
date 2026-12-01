@@ -1,0 +1,296 @@
+name: RT05D Injectivity and Recoverability Verification
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'convergence/**injectivity**'
+      - 'convergence/**collision**'
+      - 'convergence/**recover**'
+      - 'convergence/canonical_operator_audit.py'
+      - 'convergence/phase_v/**'
+      - 'tests/test_injectivity_rt05d.py'
+      - 'requirements.txt'
+      - 'requirements-dev.txt'
+      - '.github/workflows/rt05d-injectivity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-injectivity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up reference Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install scientific environment
+        run: |
+          python -m venv .venv
+
+          .venv/bin/python -m pip install \
+            -r requirements-dev.txt
+
+          .venv/bin/python -m pip check
+
+      - name: Verify source syntax
+        run: |
+          .venv/bin/python -m py_compile \
+            convergence/canonical_operator_audit.py \
+            convergence/injectivity_closure_audit.py \
+            convergence/injectivity_certification.py \
+            convergence/kkt_injectivity_audit.py \
+            convergence/injectivity_interval_certificate.py \
+            convergence/collision_interval_certificate.py \
+            convergence/final_recovery_controls.py \
+            tests/test_injectivity_rt05d.py
+
+      - name: Run mathematical regression tests
+        run: |
+          set -o pipefail
+
+          mkdir -p rt05d-results
+
+          .venv/bin/python -m pytest \
+            tests/test_injectivity_rt05d.py \
+            -v --tb=short \
+            --junitxml=rt05d-results/results.xml \
+            | tee rt05d-results/verification.log
+
+      - name: Extract and validate Phase V evidence
+        run: |
+          set -o pipefail
+
+          ZIP="convergence/phase_v/fase_V_codigo_y_certificados(3).zip"
+
+          unzip -t "$ZIP"
+
+          sha256sum "$ZIP" \
+            > rt05d-results/archive-sha256.txt
+
+          unzip -q "$ZIP" \
+            -d rt05d-reproduction
+
+          cd rt05d-reproduction/convergence
+
+          sha256sum -c RECOVERABILITY_SHA256.txt \
+            | tee ../../rt05d-results/original-integrity.log
+
+      - name: Verify archived quotient separations
+        working-directory: rt05d-reproduction/convergence
+        run: |
+          set -o pipefail
+
+          ../../.venv/bin/python verify_quotient.py \
+            | tee ../../rt05d-results/quotient-original.log
+
+      - name: Recompute injectivity interval certificates
+        working-directory: rt05d-reproduction/convergence
+        run: |
+          set -o pipefail
+
+          ../../.venv/bin/python \
+            injectivity_interval_certificate.py \
+            | tee ../../rt05d-results/injectivity.log
+
+      - name: Recompute collision interval certificates
+        working-directory: rt05d-reproduction/convergence
+        run: |
+          set -o pipefail
+
+          ../../.venv/bin/python \
+            collision_interval_certificate.py \
+            | tee ../../rt05d-results/collision.log
+
+      - name: Recompute recovery controls
+        working-directory: rt05d-reproduction/convergence
+        run: |
+          set -o pipefail
+
+          ../../.venv/bin/python \
+            final_recovery_controls.py \
+            | tee ../../rt05d-results/recovery.log
+
+      - name: Recompute canonical additional certificate
+        working-directory: rt05d-reproduction/convergence
+        run: |
+          set -o pipefail
+
+          ../../.venv/bin/python can05_certify.py \
+            | tee ../../rt05d-results/can05.log
+
+      - name: Validate regenerated certificates
+        working-directory: rt05d-reproduction/convergence
+        run: |
+          set -o pipefail
+
+          ../../.venv/bin/python verify_quotient.py \
+            | tee ../../rt05d-results/quotient-recomputed.log
+
+          cmp \
+            ../../rt05d-results/quotient-original.log \
+            ../../rt05d-results/quotient-recomputed.log
+
+          sha256sum -c RECOVERABILITY_SHA256.txt \
+            | tee ../../rt05d-results/recomputed-integrity.log
+
+      - name: Collect historical certificate evidence
+        run: |
+          mkdir -p rt05d-results/phase-v
+
+          cp rt05d-reproduction/convergence/*.json \
+            rt05d-results/phase-v/
+
+          cp \
+            rt05d-reproduction/convergence/RECOVERABILITY_SHA256.txt \
+            rt05d-results/phase-v/
+
+      - name: Produce verification summary
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          folder = Path("rt05d-results")
+
+          xml = ET.parse(
+              folder / "results.xml"
+          ).getroot()
+
+          suites = (
+              [xml]
+              if xml.tag == "testsuite"
+              else list(xml.iter("testsuite"))
+          )
+
+          def total(key):
+              return sum(
+                  int(s.get(key, 0))
+                  for s in suites
+              )
+
+          tests = total("tests")
+          failures = total("failures")
+          errors = total("errors")
+          skipped = total("skipped")
+
+          assert tests == 126
+          assert failures == 0
+          assert errors == 0
+          assert skipped == 0
+
+          original = (
+              folder / "original-integrity.log"
+          ).read_text()
+
+          recomputed = (
+              folder / "recomputed-integrity.log"
+          ).read_text()
+
+          assert original.count(": OK") == 23
+          assert recomputed.count(": OK") == 23
+
+          assert (
+              folder / "quotient-original.log"
+          ).read_bytes() == (
+              folder / "quotient-recomputed.log"
+          ).read_bytes()
+
+          result = {
+              "stage": "RT05D",
+              "status": "PASS",
+              "pytest_cases": tests,
+              "failures": failures,
+              "errors": errors,
+              "skipped": skipped,
+              "original_manifest_checks": 23,
+              "recomputed_manifest_checks": 23,
+              "quotient_replay_equal": True,
+              "historical_orientation_reproduced": True,
+              "local_reconstruction_tested": True,
+              "full_relaxation_collision_tested": True,
+              "global_injectivity_claimed": False,
+              "full_historical_campaign_recomputed": False,
+              "fourth_collision_regenerated": False,
+              "independent_interval_library_audit": False,
+              "episode_44_modified": False,
+              "level_II": "retained",
+              "level_III": "open",
+              "lambda": "reserved_fourth_factor",
+          }
+
+          output = json.dumps(
+              result,
+              indent=2,
+              allow_nan=False,
+          )
+
+          (folder / "summary.json").write_text(
+              output + "\n"
+          )
+
+          print(output)
+
+          print("RT05D VERIFICATION: PASS")
+          PY
+
+      - name: Verify historical sources remain unchanged
+        run: |
+          git diff --exit-code HEAD -- \
+            convergence dynamics v1.7
+
+      - name: Record environment and source integrity
+        if: always()
+        run: |
+          mkdir -p rt05d-results
+
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Run: $GITHUB_RUN_ID"
+            uname -a
+            .venv/bin/python --version
+            .venv/bin/python -m pip freeze
+          } > rt05d-results/environment.txt
+
+          sha256sum \
+            convergence/canonical_operator_audit.py \
+            convergence/injectivity_closure_audit.py \
+            convergence/injectivity_certification.py \
+            convergence/kkt_injectivity_audit.py \
+            convergence/injectivity_interval_certificate.py \
+            convergence/collision_interval_certificate.py \
+            convergence/final_recovery_controls.py \
+            tests/test_injectivity_rt05d.py \
+            > rt05d-results/source-sha256.txt
+
+          cd rt05d-results
+
+          find . -type f \
+            ! -name SHA256SUMS.txt \
+            -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum \
+            > SHA256SUMS.txt
+
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rt05d-mathematical-verification
+          path: rt05d-results/
+          retention-days: 90
