@@ -1,0 +1,306 @@
+name: RT05C Lyapunov and Stability Verification
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'convergence/canonical_operator_audit.py'
+      - 'convergence/canonical_lyapunov_audit.py'
+      - 'convergence/canonical_stability_audit.py'
+      - 'convergence/canonical_bifurcation_audit.py'
+      - 'convergence/reduced_support_stability_audit.py'
+      - 'convergence/higher_support_audit.py'
+      - 'tests/test_stability_rt05c.py'
+      - 'requirements.txt'
+      - 'requirements-dev.txt'
+      - '.github/workflows/rt05c-stability.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-stability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up reference Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install scientific environment
+        run: |
+          python -m venv .venv
+
+          .venv/bin/python -m pip install \
+            -r requirements-dev.txt
+
+          .venv/bin/python -m pip check
+
+      - name: Verify source syntax
+        run: |
+          .venv/bin/python -m py_compile \
+            convergence/canonical_operator_audit.py \
+            convergence/canonical_lyapunov_audit.py \
+            convergence/canonical_stability_audit.py \
+            convergence/canonical_bifurcation_audit.py \
+            convergence/reduced_support_stability_audit.py \
+            convergence/higher_support_audit.py \
+            tests/test_stability_rt05c.py
+
+      - name: Run mathematical stability tests
+        run: |
+          set -o pipefail
+
+          mkdir -p rt05c-results
+
+          .venv/bin/python -m pytest \
+            tests/test_stability_rt05c.py \
+            -v --tb=short \
+            --junitxml=rt05c-results/results.xml \
+            | tee rt05c-results/verification.log
+
+      - name: Prepare isolated historical reproduction
+        run: |
+          mkdir -p rt05c-reproduction
+
+          cp \
+            convergence/canonical_lyapunov_audit.py \
+            convergence/reduced_support_stability_audit.py \
+            convergence/higher_support_audit.py \
+            rt05c-reproduction/
+
+      - name: Reproduce historical Lyapunov audit
+        run: |
+          set -o pipefail
+
+          .venv/bin/python \
+            rt05c-reproduction/canonical_lyapunov_audit.py \
+            | tee rt05c-results/lyapunov.log
+
+          cp \
+            rt05c-reproduction/canonical_lyapunov_results.json \
+            rt05c-results/
+
+      - name: Reproduce reduced-support stability
+        run: |
+          set -o pipefail
+
+          .venv/bin/python \
+            rt05c-reproduction/reduced_support_stability_audit.py \
+            | tee rt05c-results/reduced-support.log
+
+          cp \
+            rt05c-reproduction/reduced_support_stability_results.json \
+            rt05c-results/
+
+      - name: Reproduce higher-support equilibria
+        run: |
+          set -o pipefail
+
+          .venv/bin/python \
+            rt05c-reproduction/higher_support_audit.py \
+            | tee rt05c-results/higher-support.log
+
+          cp \
+            rt05c-reproduction/higher_support_results.json \
+            rt05c-results/
+
+      - name: Validate historical reproduction
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+
+          folder = Path("rt05c-results")
+
+          def read(name):
+              return json.loads(
+                  (folder / name).read_text()
+              )
+
+          lyapunov = read(
+              "canonical_lyapunov_results.json"
+          )
+
+          reduced = read(
+              "reduced_support_stability_results.json"
+          )
+
+          higher = read(
+              "higher_support_results.json"
+          )
+
+          rows = lyapunov["monotonicity"]
+
+          count = sum(r["count"] for r in rows)
+
+          violations = sum(
+              r["negative"] for r in rows
+          )
+
+          minimum = min(
+              r["minimum"] for r in rows
+          )
+
+          assert count == 1440
+          assert violations == 0
+          assert minimum >= -1e-12
+
+          assert len(
+              lyapunov["multiple_perron"]
+          ) == 44
+
+          assert min(
+              lyapunov["multiple_perron"]
+          ) >= -1e-12
+
+          assert lyapunov[
+              "negative_control"
+          ] < 0
+
+          assert len(lyapunov["saddles"]) == 7
+
+          for row in lyapunov["saddles"]:
+              assert row["residual"] < 1e-8
+
+          assert reduced["all_passed"]
+          assert len(reduced["rows"]) == 8
+
+          assert all(
+              r["edges"] == 276
+              for r in reduced["rows"]
+          )
+
+          assert higher["status"] == "PASS"
+
+          root_counts = [
+              len(c["roots"])
+              for c in higher["cases"]
+          ]
+
+          assert root_counts == [4, 4, 9]
+
+          critical = higher["critical"]
+
+          assert abs(
+              critical["gamma"] - 1.5655641967
+          ) < 1e-7
+
+          assert critical[
+              "equation_residual"
+          ] < 1e-8
+
+          assert critical[
+              "fixed_residual"
+          ] < 1e-8
+
+          result = {
+              "stage": "RT05C",
+              "status": "PASS",
+              "historical_lyapunov_cases": count,
+              "lyapunov_violations": violations,
+              "minimum_lyapunov_increment": minimum,
+              "multiple_perron_cases": 44,
+              "negative_control": lyapunov[
+                  "negative_control"
+              ],
+              "homogeneous_saddle_cases": 7,
+              "reduced_support_cases": sum(
+                  r["edges"]
+                  for r in reduced["rows"]
+              ),
+              "higher_support_root_counts": root_counts,
+              "heterogeneous_critical_gamma": critical[
+                  "gamma"
+              ],
+              "critical_equation_residual": critical[
+                  "equation_residual"
+              ],
+              "critical_spectral_error": critical[
+                  "spectral_error"
+              ],
+              "scope": (
+                  "Numerical regression and "
+                  "historical reproduction"
+              ),
+              "interval_certification": False,
+              "exhaustive_branch_scan": False,
+              "episode_44_modified": False,
+              "level_II": "retained",
+              "level_III": "open",
+              "lambda": "reserved_fourth_factor",
+          }
+
+          output = json.dumps(
+              result,
+              indent=2,
+              allow_nan=False,
+          )
+
+          (folder / "summary.json").write_text(
+              output + "\n"
+          )
+
+          print(output)
+
+          print(
+              "RT05C HISTORICAL AUDITS: 3/3 PASSED"
+          )
+          PY
+
+      - name: Verify historical sources remain unchanged
+        run: |
+          git diff --exit-code HEAD -- \
+            convergence dynamics v1.7
+
+      - name: Record environment and source integrity
+        if: always()
+        run: |
+          mkdir -p rt05c-results
+
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Run: $GITHUB_RUN_ID"
+            uname -a
+            .venv/bin/python --version
+            .venv/bin/python -m pip freeze
+          } > rt05c-results/environment.txt
+
+          sha256sum \
+            convergence/canonical_operator_audit.py \
+            convergence/canonical_lyapunov_audit.py \
+            convergence/canonical_stability_audit.py \
+            convergence/canonical_bifurcation_audit.py \
+            convergence/reduced_support_stability_audit.py \
+            convergence/higher_support_audit.py \
+            tests/test_stability_rt05c.py \
+            > rt05c-results/source-sha256.txt
+
+          cd rt05c-results
+
+          find . -maxdepth 1 -type f \
+            ! -name SHA256SUMS.txt \
+            -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum \
+            > SHA256SUMS.txt
+
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rt05c-mathematical-verification
+          path: rt05c-results/
+          retention-days: 90
