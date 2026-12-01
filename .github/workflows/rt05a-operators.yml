@@ -1,0 +1,117 @@
+name: RT05A Mathematical Operator Verification
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'convergence/canonical_operator_audit.py'
+      - 'tests/test_canonical_operator_rt05a.py'
+      - '.github/workflows/rt05a-operators.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-operators:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up reference Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: Install scientific environment
+        run: |
+          python -m venv .venv
+
+          .venv/bin/python -m pip install \
+            -r requirements-dev.txt
+
+          .venv/bin/python -m pip check
+
+      - name: Verify Python syntax
+        run: |
+          .venv/bin/python -m py_compile \
+            convergence/canonical_operator_audit.py \
+            tests/test_canonical_operator_rt05a.py
+
+      - name: Run mathematical regression tests
+        run: |
+          set -o pipefail
+
+          mkdir -p rt05a-results
+
+          .venv/bin/python -m pytest \
+            tests/test_canonical_operator_rt05a.py \
+            -v --tb=short \
+            --junitxml=rt05a-results/results.xml \
+            | tee rt05a-results/verification.log
+
+      - name: Reproduce canonical operator audit
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+
+          from convergence.canonical_operator_audit import run
+
+          result = run()
+
+          assert result["passed"]
+          assert result["comparisons"] == 480
+          assert not result["episode_44_modified"]
+
+          output = json.dumps(
+              result,
+              indent=2,
+              allow_nan=False,
+          )
+
+          Path(
+              "rt05a-results/operator-audit.json"
+          ).write_text(output + "\n")
+
+          print(output)
+          PY
+
+      - name: Record environment and source integrity
+        if: always()
+        run: |
+          mkdir -p rt05a-results
+
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Run: $GITHUB_RUN_ID"
+            uname -a
+            .venv/bin/python --version
+            .venv/bin/python -m pip freeze
+          } > rt05a-results/environment.txt
+
+          sha256sum \
+            convergence/canonical_operator_audit.py \
+            tests/test_canonical_operator_rt05a.py \
+            > rt05a-results/source-sha256.txt
+
+          cd rt05a-results
+
+          find . -maxdepth 1 -type f \
+            ! -name SHA256SUMS.txt \
+            -print0 \
+            | sort -z \
+            | xargs -0 -r sha256sum \
+            > SHA256SUMS.txt
+
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rt05a-mathematical-verification
+          path: rt05a-results/
+          retention-days: 90
